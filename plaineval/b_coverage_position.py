@@ -11,7 +11,8 @@
     {"id": "aspect_1", "label": "比较两个方案",
      "blocks": [1, 2, 3],          # 该诉求落在哪些 L2 语块（0 = 首个标题之前的开头段）
      "keywords": ["方案A", "方案B"], # 仅用于交叉校验，不用于判定
-     "verdict": "有"},              # 有 / 部分 / 无  —— 由人或 LLM 判定后填
+     "verdict": "有"},              # 有 / 部分 / 无 / 不确定  —— 由人或 LLM 判定后填
+                                     #   「不确定」= 判不准，留给人复核，不进覆盖计数
     ...
   ]
 }
@@ -31,13 +32,19 @@ def position_table(raw: str, aspects: list[dict]) -> dict:
     N = len(body)
     secs = sections(raw)
 
+    def _sec(b: int):
+        for s in secs:
+            if s["index"] == b:
+                return s
+        return None
+
     def block_pos(b: int) -> int | None:
         if b == 0:
             return 0
-        if b - 1 >= len(secs):
+        s = _sec(b)
+        if s is None:
             return None
-        title = secs[b - 1]["title"]
-        j = body.find(title)
+        j = body.find(s["title"])
         return j if j >= 0 else None
 
     rows = []
@@ -50,25 +57,38 @@ def position_table(raw: str, aspects: list[dict]) -> dict:
             continue
         first = min(blocks)
         pos = block_pos(first)
+        if first == 0:
+            btitle = "开头段"
+        else:
+            _s = _sec(first)
+            btitle = _s["title"] if _s else "（块序号超出范围）"
         rows.append({
             "id": a["id"], "label": a["label"],
             "position_pct": round(pos / N * 100, 1) if pos is not None else None,
             "block": first,
-            "block_title": "开头段" if first == 0 else secs[first - 1]["title"],
+            "block_title": btitle,
             "verdict": a.get("verdict", "有"),
         })
     return {"body_chars": N, "blocks": len(secs), "aspects": rows}
 
 
 def coverage_summary(rows: list[dict]) -> dict:
-    """B1 汇总：落空清单 + 命中率。"""
-    missing = [r for r in rows if r["verdict"] == "无" or r["position_pct"] is None]
+    """B1 汇总：落空清单 + 命中率。
+
+    verdict 四档：有 / 部分 / 无 / 不确定。
+    「不确定」单独列出、不进 covered/missing/partial 三档——它是给判题人（人或 LLM）
+    的退路：判不准就标不确定，等人工复核后落定三档，别在「有/部分/无」里硬挑。
+    """
+    missing = [r for r in rows if r["verdict"] == "无"
+               or (r["position_pct"] is None and r["verdict"] != "不确定")]
     partial = [r for r in rows if r["verdict"] == "部分"]
+    uncertain = [r for r in rows if r["verdict"] == "不确定"]
     return {
         "total": len(rows),
-        "covered": len(rows) - len(missing) - len(partial),
+        "covered": len(rows) - len(missing) - len(partial) - len(uncertain),
         "partial": [r["label"] for r in partial],
         "missing": [r["label"] for r in missing],
+        "uncertain": [r["label"] for r in uncertain],
         "note": "覆盖 100% 不等于没有多余内容；多余内容不在 B1 内计。",
     }
 

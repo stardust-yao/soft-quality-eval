@@ -28,6 +28,8 @@ NOISE = re.compile(r"^(Export to CSV|￼|\s*)$")
 BULLET = re.compile(r"^\s*[-•*·]\s+")
 NUMLIST = re.compile(r"^\s*\d+[.、]\s+")
 MD_HEAD = re.compile(r"^#{1,6}\s+")
+CN_NUM = re.compile(r"^[一二三四五六七八九十]+[、.．]\s*")   # 中文数字序号标题（一、二、三…）
+ARROW = re.compile(r"^[↓↑→↗↘↙←⟶⟹➡\s]+$")                 # 箭头图节点分隔行（纯符号）
 
 SENT_SPLIT = re.compile(r"[。！？]")                       # 句末标点（**不含分号**）
 SENT_MIN_CJK = 4                                          # 成句最小汉字数
@@ -122,12 +124,13 @@ def table_zone(lines: list[str]) -> set[int]:
     return zones
 
 
-def is_heading(line: str, next_line: str = "", in_table: bool = False) -> bool:
+def is_heading(line: str, next_line: str = "", prev_line: str = "", in_table: bool = False) -> bool:
     """判断某行是不是标题（L2 语块的边界）。
 
     规则（按优先级）：
         0. 在表格区内 → 不是
         1. 以 `#` 开头 → 是
+        1.5 加粗行（`**`/`__` 开头）→ 不是（加粗是强调/标签，不是标题）
         2. 列表项 / 噪声行 → 不是
         3. 汉字数为 0 或 >16 → 不是
         4. 以 。！？，、； 结尾 → 不是
@@ -139,6 +142,10 @@ def is_heading(line: str, next_line: str = "", in_table: bool = False) -> bool:
         return False
     if MD_HEAD.match(s):
         return True
+    if CN_NUM.match(s):
+        return True                      # 中文数字序号（一、二、三…）是标题
+    if s.startswith(("**", "__")):
+        return False
     if BULLET.match(s) or NUMLIST.match(s) or NOISE.match(s):
         return False
     t = strip_decor(s).strip(" *#`>|_")
@@ -147,6 +154,12 @@ def is_heading(line: str, next_line: str = "", in_table: bool = False) -> bool:
         return False
     if t.endswith(("。", "！", "？", "，", "、", "；")):
         return False
+    if t.endswith(("：", ":")):
+        return False                     # 引导句（「其中：」「建议对外承诺口径为：」）不是标题
+    if next_line and ARROW.match(next_line.strip()):
+        return False                     # 箭头图节点（下一行是 ↓/→ 箭头）不是标题
+    if prev_line and ARROW.match(prev_line.strip()):
+        return False                     # 箭头图末节点（上一行是 ↓/→ 箭头）不是标题
     if next_line and (BULLET.match(next_line) or NUMLIST.match(next_line)):
         return True
     return n <= 10 and "，" not in t
@@ -171,7 +184,8 @@ def sections(raw: str) -> list[dict]:
         if not s or NOISE.match(s):
             continue
         nxt = next((l.strip() for l in lines[i + 1:] if l.strip()), "")
-        if is_heading(ln, nxt, in_table=(i in tz)):
+        prv = lines[i - 1].strip() if i > 0 else ""
+        if is_heading(ln, nxt, prv, in_table=(i in tz)):
             heads.append(i)
 
     out = []
@@ -186,6 +200,26 @@ def sections(raw: str) -> list[dict]:
             "start_char": starts[i],
             "level": len(lvl_m.group(0).strip()) if lvl_m else 1,
         })
+    # 后处理：合并「父标题空块」（标题后紧跟子标题、本身无实质内容）到下一个块
+    _merged = []
+    _i = 0
+    while _i < len(out):
+        _blk = out[_i]
+        _title = _blk["title"]
+        _only_title = all(
+            not (_l.strip() and strip_decor(_l).strip(" *#`>|_") != _title)
+            for _l in _blk["body"].split("\n")
+        )
+        if _only_title and _i + 1 < len(out):
+            _nxt = out[_i + 1]
+            # 父标题空块并入子块：父标题行作为子块 body 的开头，title 保持子标题（便于正文定位）
+            _nxt["body"] = _blk["body"] + _nxt["body"]
+            _nxt["start_char"] = _blk["start_char"]
+            _i += 1
+            continue
+        _merged.append(_blk)
+        _i += 1
+    out = _merged
     if not out:
         out = [{"index": 0, "title": "(无标题)", "body": raw,
                 "start_char": 0, "level": 1}]
@@ -210,6 +244,9 @@ def raw_units(raw: str) -> list[str]:
     for ln in raw.split("\n"):
         line = ln.strip()
         if not line or line.startswith("#") or LINK.match(line) or NOISE.match(line):
+            continue
+        if line.startswith("|"):
+            # Markdown 表格行（| 单元格 | 单元格 |）是结构化数据，不是作者句
             continue
         if re.match(r"^\[[^\]]*\]\(<?https?://", line):
             continue
@@ -256,7 +293,8 @@ def clean_units(raw: str) -> tuple[list[str], list[dict]]:
             cells.add(strip_decor(s))
             continue
         nxt = next((l.strip() for l in lines[i + 1:] if l.strip()), "")
-        if is_heading(ln, nxt):
+        prv = lines[i - 1].strip() if i > 0 else ""
+        if is_heading(ln, nxt, prv):
             heads.add(strip_decor(s))
 
     keep, drop = [], []

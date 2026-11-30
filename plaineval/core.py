@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""评测主流程：跑一份回答的 11 项（措辞 3 + 信息组织 8）"""
+"""评测主流程：跑一份回答的 10 项（措辞 3 + 信息组织 7）"""
 from __future__ import annotations
 
 import json
 import os
 
 from . import (a1_diversity, a2_familiarity, b3_dispersion, b4_structure,
-               b5_state, b6_verbosity, b7_anaphora, b8_declaration, scoring)
+               b5_state, b7_anaphora, b8_declaration, scoring)
 from .b_coverage_position import coverage_summary, keyword_crosscheck, position_table
 from .syntax import syntax
 
@@ -22,7 +22,6 @@ ROLE = {
     "B3_散不散": "基线",
     "B4_层级": "基线",
     "B5_状态vs推理": "评估",
-    "B6_废话": "观察（不计分）",
     "B7_指代": "评估",
     "B8_数量自述": "评估（零争议）",
 }
@@ -30,7 +29,7 @@ ROLE = {
 LAYER = {
     "措辞层": ["A1_词汇多样性", "A2_用词熟悉度", "A3_句法"],
     "信息组织层": ["B1_覆盖", "B2_在哪", "B3_散不散", "B4_层级",
-                   "B5_状态vs推理", "B6_废话", "B7_指代", "B8_数量自述"],
+                   "B5_状态vs推理", "B7_指代", "B8_数量自述"],
 }
 
 
@@ -65,7 +64,6 @@ def evaluate(raw: str, aspects: list[dict] | None = None,
                       "宏观": b3_dispersion.macro(raw)},
         "B4_层级": b4_structure.structure(raw),
         "B5_状态vs推理": {**b5_state.screen(raw), "QUD": qud or []},
-        "B6_废话": b6_verbosity.screen(raw),
         "B7_指代": b7_anaphora.scan(raw),
         "B8_数量自述": b8_declaration.check(raw),
     }
@@ -140,13 +138,16 @@ def load_case(case_dir: str) -> dict:
         "question": rd("case.md"),
         "a": rd("a.md"),
         "b": rd("b.md"),
+        "c": rd("c.md"),
         "aspects_a": spec.get("aspects_a", spec.get("aspects")),
         "aspects_b": spec.get("aspects_b", spec.get("aspects")),
+        "aspects_c": spec.get("aspects_c"),
         "qud": spec.get("qud"),
         "meta": spec.get("meta", {}),
         "inventory": spec.get("inventory"),
         "judgments_a": spec.get("judgments_a"),
         "judgments_b": spec.get("judgments_b"),
+        "judgments_c": spec.get("judgments_c"),
     }
 
 
@@ -188,6 +189,10 @@ def run_case(case_dir: str) -> dict:
     res["case"] = c["meta"]
     res["question"] = c["question"]
     res["compare"] = compare(res)
+    # 第三版本（Copilot）：有 c.md 才评估
+    if c["c"]:
+        res["C"] = evaluate(c["c"], c["aspects_c"], c["qud"], c["inventory"],
+                            c["judgments_c"])
     sc = score_from_file(case_dir, res)
     if sc:
         res["scoring"] = sc

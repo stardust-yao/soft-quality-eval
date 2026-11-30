@@ -22,13 +22,12 @@ from .units import BULLET, NUMLIST, cjk_len, sections, text_only
 
 
 def structure(raw: str) -> dict:
-    body = text_only(raw)
     secs = sections(raw)
 
     sizes = []
     for i, s in enumerate(secs):
         end = secs[i + 1]["start_char"] if i + 1 < len(secs) else len(raw)
-        sizes.append(cjk_len(body[0:0]) or cjk_len(text_only(raw[s["start_char"]:end])))
+        sizes.append(cjk_len(text_only(raw[s["start_char"]:end])))
 
     items = []
     for ln in raw.split("\n"):

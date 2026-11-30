@@ -85,9 +85,7 @@ def load_inventory(path: str | None = None) -> list[tuple[str, re.Pattern]]:
     换项目必须自己建：把该领域里"内行才懂、外行看到会卡住"的说法列出来。
     """
     if path is None:
-        raise FileNotFoundError(
-            "没有给概念清单。清单是领域相关的，请在 aspects.json 里用 inventory 字段"
-            "指向 cases/<case>/inventory.json，或参考 cases/demo/inventory.json 的格式自建。")
+        return None
     raw = json.load(open(path, encoding="utf-8"))
     inv = raw["inventory"] if isinstance(raw, dict) else raw
     return [(term, re.compile(pat, re.IGNORECASE if re.search(r"[A-Za-z]", pat) else 0))
@@ -161,6 +159,16 @@ def summarize(judgments: list[dict]) -> dict:
 def run(text: str, inventory_path: str | None = None,
         judgments_path: str | None = None) -> dict:
     inv = load_inventory(inventory_path)
+    if inv is None:
+        return {
+            "角色": "评估（唯一计分项，但 K 值 pending）",
+            "状态": "未运行 —— 没有指定概念清单（aspects.json 的 inventory 字段）",
+            "候选词数": None, "判过概念数": None, "豁免数": None,
+            "未解释陌生概念数": None, "未解释清单": [], "证据矛盾": [],
+            "怎么启用": "在 aspects.json 里指定 inventory 路径；清单必须按领域自建。",
+            "信息源": EVIDENCE_SOURCES,
+            "判定顺序": "E1 → E4 → E2/E3 任一命中即豁免；全不命中且属领域术语 → 未解释；材料缺失 → 待查不扣分",
+        }
     cands = discover(text, inv)
     out = {
         "角色": "评估",
