@@ -12,7 +12,7 @@ license = {text = "MIT"}
 dependencies = ["jieba>=0.42"]
 
 [project.optional-dependencies]
-syntax = ["stanza>=1.8"]
+syntax = ["ltp>=4.2"]
 
 [project.scripts]
 plaineval = "plaineval.cli:main"
