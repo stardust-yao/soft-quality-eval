@@ -12,7 +12,7 @@ from .grader import (calibrated, cohesion, completion,
                context, discourse, frame,
                information, relation, reply)
 from .grader.familiarity import discover, load_inventory
-from .case.linguistics import parse_dependencies, source_units, tokenize
+from .case.linguistics import source_units, tokenize
 from .rubric.layered import contract as layered_contract, template as layered_template
 from .rubric.instance import contract as instance_contract, empty as instance_template
 from .rubric.protocol import PROTOCOL
@@ -144,7 +144,7 @@ def structural_candidates(rows, raw, query, entity_aliases=None):
     return candidates
 
 
-def build_preparation(case_dir, stanza_model_dir=None):
+def build_preparation(case_dir):
     config, versions, sources, inventory, calibrations, hashes = load_inputs(case_dir)
     prepared = {
         "schema_version": 1, "protocol": PROTOCOL, "case_id": config["case_id"],
@@ -161,24 +161,12 @@ def build_preparation(case_dir, stanza_model_dir=None):
         "general_screening": config.get("general_screening"),
         "calibrations": calibrations, "versions": {},
     }
-    if stanza_model_dir:
-        prepared["libraries"]["stanza"] = importlib.metadata.version("stanza")
-        folder = Path(stanza_model_dir)
-        resources = [folder / "resources.json", *sorted((folder / "zh-hans").rglob("*.pt"))]
-        if not resources[0].is_file() or len(resources) == 1:
-            raise ValueError("Stanza model directory requires resources.json and zh-hans model files")
-        prepared["stanza_resources"] = {
-            str(path.relative_to(folder)): sha256(path.read_bytes()) for path in resources}
     for side, version in versions.items():
         rows = source_units(version["raw"])
         if not rows:
             raise ValueError(f"Response has no reviewable units: {side}")
         for row in rows:
             row["tokens"] = tokenize(row["text"])
-        if stanza_model_dir:
-            parsed = parse_dependencies([row["text"] for row in rows], stanza_model_dir)
-            for row, dependencies in zip(rows, parsed):
-                row["dependencies"] = dependencies
         candidates = structural_candidates(rows, version["raw"], version["query"], config.get("entity_aliases"))
         terms = []
         found = discover(version["raw"], inventory) if inventory is not None else []
@@ -223,12 +211,12 @@ def review_template(prepared, preparation_sha):
     return result
 
 
-def prepare_case(case_dir, *, force=False, stanza_model_dir=None):
+def prepare_case(case_dir, *, force=False):
     root = Path(case_dir)
     targets = [root / "prepared.json", root / "review.json"]
     if not force and any(path.exists() for path in targets):
         raise ValueError("Review files already exist; archive them or explicitly use --force")
-    prepared = build_preparation(root, stanza_model_dir)
+    prepared = build_preparation(root)
     payload = json_bytes(prepared)
     review = review_template(prepared, sha256(payload))
     targets[0].write_bytes(payload)

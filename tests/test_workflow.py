@@ -265,7 +265,7 @@ class WorkflowTests(unittest.TestCase):
     def test_report_does_not_rerun_candidate_engines_or_models(self):
         output = self.root / "report.html"
         with patch("plaineval.workflow.structural_candidates", side_effect=AssertionError("rerun")), \
-             patch("plaineval.workflow.parse_dependencies", side_effect=AssertionError("model")):
+             patch("plaineval.case.syntax.parse", side_effect=AssertionError("model")):
             write_report(self.root, output, inventory=self.inventory())
         parser = ReportLinks()
         parser.feed(output.read_text(encoding="utf-8"))

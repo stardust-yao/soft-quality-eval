@@ -26,7 +26,6 @@ def main(argv=None):
     prepare = commands.add_parser("prepare", help="生成候选和未判定模板，不自动判错")
     prepare.add_argument("case_dir")
     prepare.add_argument("--force", action="store_true", help="明确覆盖已有prepared.json和review.json")
-    prepare.add_argument("--stanza-model-dir", help="可选：已下载的本地Stanza模型目录，不自动下载")
     instances = commands.add_parser("instances", help="确认句段后生成或同步逐实例未核验队列，保留未变裁决")
     instances.add_argument("case_dir")
     instances.add_argument("--upgrade-catalog", action="store_true",
@@ -48,7 +47,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "prepare":
-            prepared, _ = prepare_case(args.case_dir, force=args.force, stanza_model_dir=args.stanza_model_dir)
+            prepared, _ = prepare_case(args.case_dir, force=args.force)
             print(json.dumps({"case_id": prepared["case_id"], "versions": list(prepared["versions"]),
                               "status": "pending", "message": "请依据rubric填写review.json；候选不等于错误。"},
                              ensure_ascii=False))
