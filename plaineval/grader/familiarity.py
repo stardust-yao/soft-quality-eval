@@ -52,6 +52,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import zipfile
+from pathlib import Path
 
 # 【待定】每个「未解释陌生概念」扣多少分。仅为占位，不用于产出分数。
 K_PER_TERM = None
@@ -138,6 +140,153 @@ def discover(text: str, inventory) -> list[dict]:
                            "start": start, "end": end})
             last_end = end
     return picked
+
+
+def general_frequency_candidates(text: str, min_freq: int = 100) -> list[dict]:
+    """通用语料筛选第一步：jieba 分词后，词频低于 min_freq 的实词作为黑话候选。
+
+    返回 [{word, pos, freq}, ...]，按出现顺序。只保留名词/动词/形容词等实词，
+    单字、数词、代词、介词、助词等排除。
+    """
+    import jieba
+    import jieba.posseg as pseg
+    jieba.setLogLevel(60)
+    jieba.initialize()
+    freq = jieba.dt.FREQ
+    candidates = []
+    for word, pos in pseg.cut(text):
+        if len(word) < 2:
+            continue
+        if pos[0] not in ("n", "v", "a"):
+            continue
+        f = freq.get(word, 0)
+        if f < min_freq:
+            candidates.append({"word": word, "pos": pos, "freq": f})
+    return candidates
+
+
+# ---------------------------------------------------------------------------
+# 搭配语料库（通用语料筛选的第二步数据源）：中文维基百科句法搭配
+# 来源 iris2hu/Chinese-collocation-complexity（MIT 开源）
+# 格式：搭配(空格分词) \t 类型 \t ... \t 频次 \t ... \t 互信息
+# ---------------------------------------------------------------------------
+
+WIKI_COLLOC_URL = (
+    "https://raw.githubusercontent.com/iris2hu/Chinese-collocation-complexity/"
+    "main/collocation_data/wiki_collocation_data.txt.zip")
+WIKI_COLLOC_CACHE = Path.home() / ".cache" / "plaineval" / "wiki_collocation_data.txt"
+
+_colloc_data = {}
+
+
+def _ensure_wiki_colloc(cache_path: str | None = None) -> str:
+    """确保维基搭配库 txt 存在，返回路径。首次运行自动下载解压缓存。
+
+    优先用显式 cache_path；其次用默认缓存 ~/.cache/plaineval/；
+    都没有则下载（约 16.7MB zip）并解压。
+    """
+    if cache_path and Path(cache_path).is_file():
+        return str(cache_path)
+    if WIKI_COLLOC_CACHE.is_file():
+        return str(WIKI_COLLOC_CACHE)
+    WIKI_COLLOC_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    zip_path = WIKI_COLLOC_CACHE.with_suffix(".zip")
+    import urllib.request
+    urllib.request.urlretrieve(WIKI_COLLOC_URL, str(zip_path))
+    with zipfile.ZipFile(zip_path) as archive:
+        for name in archive.namelist():
+            if name.endswith("wiki_collocation_data.txt"):
+                with archive.open(name) as src, WIKI_COLLOC_CACHE.open("wb") as dst:
+                    dst.write(src.read())
+                break
+    return str(WIKI_COLLOC_CACHE)
+
+
+def load_wiki_collocations(cache_path: str | None = None) -> dict:
+    """加载维基搭配库为 {搭配: 频次}。搭配是空格分词形式，如 "锁 范围"。"""
+    if "data" in _colloc_data:
+        return _colloc_data["data"]
+    path = _ensure_wiki_colloc(cache_path)
+    data = {}
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) >= 6:
+                data[parts[1]] = int(parts[4])
+    _colloc_data["data"] = data
+    return data
+
+
+def collocation_candidates(text: str, colloc_path: str | None = None,
+                           min_freq: int = 1) -> list[dict]:
+    """第一步·通用语料筛：分词后取相邻实词组合（搭配），查维基搭配库。
+
+    搭配不在通用语料库（或频次 < min_freq）= 新颖搭配候选。
+    返回 [{collocation, freq}, ...]，collocation 是空格分词形式。
+    """
+    import jieba
+    import jieba.posseg as pseg
+    jieba.setLogLevel(60)
+    colloc = load_wiki_collocations(colloc_path)
+    words = [(w, p) for w, p in pseg.cut(text)]
+    candidates, seen = [], set()
+    for i in range(len(words)):
+        for j in range(i + 1, min(i + 3, len(words)) + 1):
+            span = words[i:j]
+            if span[0][1][0] not in "nva" or span[-1][1][0] not in "nva":
+                continue
+            combo = " ".join(w for w, _ in span)
+            if combo in seen:
+                continue
+            seen.add(combo)
+            f = colloc.get(combo, 0)
+            if f < min_freq:
+                candidates.append({"collocation": combo, "freq": f})
+    return candidates
+
+
+def project_corpus_filter(candidates: list[dict], repo_doc: str = "",
+                          query: str = "") -> list[dict]:
+    """第二步·项目语料筛：候选在项目 repo 文档或用户 query 里字面出现 = 项目成员熟悉，排除。
+
+    repo_doc 是该 case 对应的项目材料全文（公司环境提供），query 是用户提问。
+    返回仍在候选（两处都没有）的搭配。
+    """
+    corpus = f"{repo_doc or ''}\n{query or ''}"
+    remaining = []
+    for cand in candidates:
+        term = cand["collocation"].replace(" ", "")
+        if term and term in corpus:
+            continue
+        remaining.append(cand)
+    return remaining
+
+
+def find_unfamiliar_terms(text: str, repo_doc: str = "", query: str = "",
+                          colloc_path: str | None = None) -> list[dict]:
+    """三步流程：通用语料筛 → 项目语料筛 → 人工术语库裁定。
+
+    返回黑话候选 [{collocation, freq, term, reason}, ...]：
+    - 人工术语库标「未确认」→ 黑话（权威，覆盖前两步）
+    - 人工标「熟悉/已解释/不适用」→ 排除（权威，覆盖前两步）
+    - 未登记 → 按前两步（通用语料与项目语料均无命中 = 黑话）
+    """
+    from ..data.terms import TermInventory
+    candidates = collocation_candidates(text, colloc_path)
+    candidates = project_corpus_filter(candidates, repo_doc, query)
+    inventory = TermInventory()
+    result = []
+    for cand in candidates:
+        term = cand["collocation"].replace(" ", "")
+        verdict = inventory.judge(term)
+        if verdict.get("is_issue") is True:
+            result.append({**cand, "term": term, "reason": verdict["reason"]})
+        elif verdict.get("is_issue") is False:
+            continue
+        else:
+            result.append({**cand, "term": term,
+                           "reason": "通用语料与项目语料均无命中"})
+    return result
 
 
 def check_evidence(j: dict) -> list[str]:
