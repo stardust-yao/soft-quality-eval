@@ -4,15 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "soft-quality-eval"
-version = "0.1.0"
-description = "软质量评测（说人话）：措辞 3 项 + 信息组织 8 项，分基线/评估/观察"
+version = "0.2.0"
+description = "五层中文可理解性评估：语言学候选、证据复核、实例计分与报告"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
 dependencies = ["jieba>=0.42"]
 
+[project.optional-dependencies]
+syntax = ["stanza>=1.8"]
+
 [project.scripts]
 plaineval = "plaineval.cli:main"
 
-[tool.setuptools]
-packages = ["plaineval"]
+[tool.setuptools.packages.find]
+include = ["plaineval", "plaineval.*"]
+
+[tool.setuptools.package-data]
+"plaineval.data" = ["*.json", "*.css"]

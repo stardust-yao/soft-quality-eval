@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 """A2 用词熟悉度与解释
 
-A2 是唯一有资格计分的对象，但**计分参数（K 值/封顶/合格线）目前 pending**，
-所以本模块只产出**计数**，不产分数。
+本模块产出候选、证据分类与概念计数，不负责整篇评分。
+当前五层协议由plaineval.report.review按去重独立问题数计算100−N。
+旧API中的K值pending及“唯一计分项”字段仅为历史格式兼容，不是当前计分机制。
 
 两件事可自动：
     ① 候选发现：按一份固定概念清单在回答里定位（最长不重叠匹配）
     ② 汇总：读入逐词判定，按「绝对数扣分」的口径算**未解释陌生概念数**
 
-判题（熟悉 / 不熟悉 / 证据不足、是否需要解释、正文是否已解释）必须由人或 LLM
+判题（熟悉 / 不熟悉、是否需要解释、正文是否已解释）必须由人或 LLM
 按判定表逐词完成——本模块不代替判题。
 
 ## 信息源（判定不靠读者确认，靠内部数据对照）
@@ -24,8 +25,8 @@ A2 是唯一有资格计分的对象，但**计分参数（K 值/封顶/合格�
     E1 命中          → 豁免（问题已给概念）
     E4 命中          → 豁免（正文已有解释）
     E2 或 E3 命中     → 豁免（内部已用）
-    全不命中 + 领域术语 → 未解释陌生
-    材料缺失/检索不到  → 待查，不扣分
+    通用语料筛出的候选，在项目语料及人工校准表均无命中 → 不熟悉
+    不熟悉且正文未解释 → 未解释陌生；不设「证据不足」第三档
 
 ## 四条硬标准（判题时必须遵守）
 
@@ -61,9 +62,38 @@ FAIL_CLASSES = {"未解释陌生", "内部数据无命中且原文未解释", "�
 PASS_CLASSES = {
     "问题已给概念", "项目资料已用", "Teams日常用语", "正文已有解释或线索",
     "正文语境可理解", "项目测试用语，正文也有解释", "已有概念组合，不另计",
-    "日历专名，不计陌生",
+    "日历专名，不计陌生", "人工校准熟悉", "通用词，非候选",
 }
-PENDING_CLASSES = {"证据不足", "材料缺失", "待查"}
+LEGACY_UNMATCHED_CLASSES = {"证据不足", "材料缺失", "待查"}
+REVISION = "2026-12-01-a2-two-stage-v1"
+
+
+def classify_candidate(concept: str, evidence: dict, *,
+                       general_candidate: bool = True,
+                       calibration: dict | None = None) -> str:
+    """对已完成语料比对的候选落定二档；evidence 的命中已由调用方核对同词同义。
+
+    calibration 由调用方按项目及义项选择，不做字符串近似或跨义项迁移。
+    正文解释只免除解释缺失，不证明词语本身熟悉。
+    """
+    if not general_candidate:
+        return "通用词，非候选"
+    hits = {key for key, value in evidence.items()
+            if key in {"E1", "E2", "E3", "E4"}
+            and (value is True or (isinstance(value, str) and value.startswith(("命中", "有"))))}
+    if calibration is not None:
+        if (calibration.get("concept", "").casefold() != concept.casefold()
+                or not isinstance(calibration.get("familiar"), bool)
+                or not calibration.get("source")):
+            raise ValueError("人工校准须匹配概念，并带熟悉度和来源")
+        if calibration["familiar"]:
+            return "人工校准熟悉"
+        return "正文已有解释或线索" if "E4" in hits else "读者确认不熟悉，原文未充分解释"
+    for key, label in (("E1", "问题已给概念"), ("E2", "Teams日常用语"),
+                       ("E3", "项目资料已用"), ("E4", "正文已有解释或线索")):
+        if key in hits:
+            return label
+    return "未解释陌生"
 
 # 信息源登记（供文档与校验共用）
 EVIDENCE_SOURCES = [
@@ -86,7 +116,8 @@ def load_inventory(path: str | None = None) -> list[tuple[str, re.Pattern]]:
     """
     if path is None:
         return None
-    raw = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as file:
+        raw = json.load(file)
     inv = raw["inventory"] if isinstance(raw, dict) else raw
     return [(term, re.compile(pat, re.IGNORECASE if re.search(r"[A-Za-z]", pat) else 0))
             for term, pat in inv]
@@ -119,8 +150,9 @@ def check_evidence(j: dict) -> list[str]:
     cls = j.get("classification", "")
     if cls not in FAIL_CLASSES:
         return []
-    hits = [k for k in ("E1", "E2", "E3", "E4")
-            if str(ev.get(k, "")).startswith(("命中", "有"))]
+    keys = ("E4",) if cls == "读者确认不熟悉，原文未充分解释" else ("E1", "E2", "E3", "E4")
+    hits = [k for k in keys
+            if ev.get(k) is True or str(ev.get(k, "")).startswith(("命中", "有"))]
     if hits:
         return [f"{j['concept']}：判为未解释，但 {','.join(hits)} 显示命中"]
     return []
@@ -128,20 +160,20 @@ def check_evidence(j: dict) -> list[str]:
 
 def summarize(judgments: list[dict]) -> dict:
     """按概念去重后汇总。judgments: [{concept, classification, eligible}]"""
-    seen, fail, pend, ok = set(), [], [], []
+    seen, fail, ok = set(), [], []
     for j in judgments:
         c = j["concept"]
         if c in seen:
             continue
         seen.add(c)
         cls = j.get("classification", "")
-        if cls in FAIL_CLASSES:
+        if cls in FAIL_CLASSES or cls in LEGACY_UNMATCHED_CLASSES:
             fail.append(c)
-        elif cls in PENDING_CLASSES:
-            pend.append(c)
         elif cls in PASS_CLASSES:
             ok.append(c)
-    conflicts = [m for j in judgments for m in check_evidence(j)]
+    conflicts = [m for j in judgments for m in check_evidence(
+        {**j, "classification": "未解释陌生"}
+        if j.get("classification") in LEGACY_UNMATCHED_CLASSES else j)]
     return {
         "角色": "评估（唯一计分项，但 K 值 pending）",
         "证据矛盾": conflicts,
@@ -149,7 +181,7 @@ def summarize(judgments: list[dict]) -> dict:
         "豁免数": len(ok),
         "未解释陌生概念数": len(fail),
         "未解释清单": fail,
-        "证据不足": pend,
+        "规则版本": REVISION,
         "本轮处理": "只报计数，不产出分数（K 值未定）",
         "分母内生": "「适用概念数」算不算豁免类没有定论，所以判过/豁免/未解释三个数一起报，不合成比率。",
         "计数口径": "按概念去重，不按出现次数",
@@ -157,7 +189,8 @@ def summarize(judgments: list[dict]) -> dict:
 
 
 def run(text: str, inventory_path: str | None = None,
-        judgments_path: str | None = None) -> dict:
+        judgments_path: str | None = None,
+        calibrations_path: str | None = None) -> dict:
     inv = load_inventory(inventory_path)
     if inv is None:
         return {
@@ -167,20 +200,34 @@ def run(text: str, inventory_path: str | None = None,
             "未解释陌生概念数": None, "未解释清单": [], "证据矛盾": [],
             "怎么启用": "在 aspects.json 里指定 inventory 路径；清单必须按领域自建。",
             "信息源": EVIDENCE_SOURCES,
-            "判定顺序": "E1 → E4 → E2/E3 任一命中即豁免；全不命中且属领域术语 → 未解释；材料缺失 → 待查不扣分",
+            "判定顺序": "通用语料筛候选 → 项目语料及人工校准比对；无命中即不熟悉，正文未解释则计问题；不设证据不足档",
         }
     cands = discover(text, inv)
     out = {
         "角色": "评估",
         "信息源": EVIDENCE_SOURCES,
-        "判定顺序": "E1 → E4 → E2/E3 任一命中即豁免；全不命中且属领域术语 → 未解释；材料缺失 → 待查不扣分",
+        "判定顺序": "通用语料筛候选 → 项目语料及人工校准比对；无命中即不熟悉，正文未解释则计问题；不设证据不足档",
         "候选词数": len(cands),
         "候选": [{"概念": c["concept"], "原文形式": c["surface"]} for c in cands],
         "清单来源": inventory_path or "（未提供）",
     }
     if judgments_path and os.path.exists(judgments_path):
-        js = json.load(open(judgments_path, encoding="utf-8"))
-        out.update(summarize(js if isinstance(js, list) else js.get("judgments", [])))
+        with open(judgments_path, encoding="utf-8") as file:
+            js = json.load(file)
+        judgments = js if isinstance(js, list) else js.get("judgments", [])
+        if calibrations_path:
+            with open(calibrations_path, encoding="utf-8") as file:
+                entries = json.load(file)["entries"]
+            corrections = {entry["concept"].casefold(): entry for entry in entries}
+            judgments = [
+                {**j, "classification": classify_candidate(
+                    j["concept"], j.get("evidence") or {},
+                    calibration=corrections[j["concept"].casefold()])}
+                if j["concept"].casefold() in corrections else j
+                for j in judgments
+            ]
+            out["人工校准来源"] = calibrations_path
+        out.update(summarize(judgments))
     else:
         out.update({
             "判过概念数": None,

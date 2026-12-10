@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 venv/
 out/
+build/
+dist/
 *.egg-info/
 .DS_Store
 cases/_private/

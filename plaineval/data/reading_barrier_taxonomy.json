@@ -1,0 +1,2409 @@
+{
+  "revision": "reading-barriers-v1",
+  "scope": "当前选集中25份有效评分回复的279个独立问题；不含排除和部分分析样本。",
+  "policy": "人工逐点按主要阅读障碍及最小修复对象指定唯一类别和子类，不按评分维度机械换名；跨维同一问题沿用原去重，不重新扣分。",
+  "categories": {
+    "words": {
+      "subtypes": {
+        "W1": "未解释的领域术语或业务隐喻",
+        "W2": "不常见或过度压缩的表达",
+        "W3": "项目惯用称呼不一致"
+      }
+    },
+    "collocations": {
+      "subtypes": {
+        "C1": "动词与对象的语义类型不匹配",
+        "C2": "比较对象、量纲或基准不清",
+        "C3": "介词或动宾惯用搭配不自然"
+      }
+    },
+    "modifiers": {
+      "subtypes": {
+        "M1": "中心语省略或数量对象错挂",
+        "M2": "定语附着或共用中心语范围竞争",
+        "M3": "事件名词化、成果转指与词类边界不清"
+      }
+    },
+    "sentences": {
+      "subtypes": {
+        "S1": "主干、论元或结果成分缺失",
+        "S2": "并列项的语法或语义类型不一致",
+        "S3": "多层嵌套、焦点转换或句式混合"
+      }
+    },
+    "references": {
+      "subtypes": {
+        "R1": "产品、文件、版本或事件身份未定位",
+        "R2": "指示语存在竞争先行项",
+        "R3": "省略范围、分配对象或活动参与方不明"
+      }
+    },
+    "discourse": {
+      "subtypes": {
+        "D1": "查证过程或否定推断代替所需状态",
+        "D2": "无关元话语或无增量的重复说明",
+        "D3": "跨句因果、转折或实体关系桥梁缺失"
+      }
+    }
+  },
+  "cases": {
+    "L0-BRF-001-C001": {
+      "points_sha256": "6a49aea0dedec247d274cdc3d666a8ca74f2c54af45994bf776ffb711e51e725",
+      "versions": {
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-b5-reaudit-2"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-b5-cal-progress",
+              "b-b3-cal-catalogue",
+              "b-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-b5-cal-draft-commitment"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-b5-cal-mbr"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a2-cal-registered-status"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-b3-cal-evidence-repetition"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a2-cal-minimum-content"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a2-cal-organizing-entry",
+              "b-b5-cal-cannot-replace"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-a2-cal-candidate-demo"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "b-a3-cal-completion-condition"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "b-a3-cal-standard-reading",
+              "b-b5-cal-requirements"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "b-b5-cal-demo-not-complete"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          }
+        ],
+        "c": [
+          {
+            "point": 1,
+            "refs": [
+              "c-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "c-a3-cal-conditions"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          }
+        ]
+      }
+    },
+    "L0-BRF-006-C004": {
+      "points_sha256": "b416179d697097d331328880515ab2afe39d334a06a2e0b7a931c4ad51f582c2",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-a3-expansion-comparison-target"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-b5-expansion-scoring-standard"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-b5-expansion-execution-agreement"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-a3-expansion-question-choice"
+            ],
+            "category": "sentences",
+            "subtype": "S3"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-a3-expansion-standard-list"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-a3-cohesion-agreement-participants"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-b3-cohesion-three-clause-relations"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-a2-cohesion-member-label"
+            ],
+            "category": "words",
+            "subtype": "W3"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "a-a3-cohesion-pause-finish-compression",
+              "a-a2-term-14"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "a-b3-cohesion-permission-readiness-link"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-a3-expansion-scoring-confirmation"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-b5-expansion-scoring-availability"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-b5-expansion-retest-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a2-cohesion-decision-wrapper"
+            ],
+            "category": "modifiers",
+            "subtype": "M3"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-a3-cohesion-parallel-packaging"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a3-cohesion-source-report-chain"
+            ],
+            "category": "modifiers",
+            "subtype": "M3"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a3-cohesion-nominal-attachment"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-a2-term-16"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "b-b7-cohesion-distributive-target"
+            ],
+            "category": "references",
+            "subtype": "R2"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "b-b3-cohesion-delay-testing-link"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          }
+        ]
+      }
+    },
+    "L0-CON-002-C003": {
+      "points_sha256": "da538de701b4c52353e697c672056bcb94cb2d931769ce161a27ae2baa8bbfd8",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-b5-expansion-report-execution"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-a3-con002-input-deviation"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-a3-con002-delegated-return"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-a2-con002-historical-material-fallback"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-a3-con002-monitoring-record-object"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-a3-con002-answer-coverage-head"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-a2-con002-precise-entry-collocation"
+            ],
+            "category": "modifiers",
+            "subtype": "M3"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-a3-con002-report-versus-rate"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-a2-term-10"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "a-a2-term-11"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "a-b5-reply-speech-act"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "a-a3-reply-statistic-role"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-b5-expansion-file-identity"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-b5-expansion-result-date"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-a3-expansion-next-owner"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a2-term-5"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-a3-con002-acceptance-publication-date"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a3-con002-acceptance-check-target"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a2-con002-collect-baseline-collocation"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-a3-con002-align-comparison-target"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "b-a3-reply-process-node"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          }
+        ]
+      }
+    },
+    "L0-PLN-001-C001": {
+      "points_sha256": "7e53293dcec32a5ade006d254794d13581efbaf93a63e300157180a395aca5ed",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-a2-term-1",
+              "a-a2-1"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-a2-1"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-a2-term-4"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-a2-term-13"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-a2-2"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-a2-3"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-a3-1"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-a3-2"
+            ],
+            "category": "sentences",
+            "subtype": "S3"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-a3-4"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "a-a3-5"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "a-a3-6"
+            ],
+            "category": "sentences",
+            "subtype": "S3"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "a-a3-7"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 13,
+            "refs": [
+              "a-a3-8"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 14,
+            "refs": [
+              "a-b3-1"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 15,
+            "refs": [
+              "a-b3-2"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 16,
+            "refs": [
+              "a-b3-3"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-a2-term-1",
+              "b-a2-2"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-a2-term-4"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-a2-term-13",
+              "b-a2-term-17",
+              "b-a2-6"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-a2-term-18",
+              "b-a2-6"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a2-term-20"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-a2-term-21",
+              "b-a2-term-23",
+              "b-a2-term-24",
+              "b-a2-term-25"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a2-term-22"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a2-1"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-a2-3"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "b-a2-4"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "b-a2-5"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "b-a2-6"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 13,
+            "refs": [
+              "b-a3-1"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 14,
+            "refs": [
+              "b-a3-2"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 15,
+            "refs": [
+              "b-a3-3"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 16,
+            "refs": [
+              "b-a3-6"
+            ],
+            "category": "references",
+            "subtype": "R3"
+          },
+          {
+            "point": 17,
+            "refs": [
+              "b-b3-1"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 18,
+            "refs": [
+              "b-b3-2"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          }
+        ],
+        "c": [
+          {
+            "point": 1,
+            "refs": [
+              "c-a2-term-1"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "c-a2-term-4",
+              "c-a2-term-12",
+              "c-a2-1"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "c-a2-term-7"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "c-a2-term-11"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "c-a2-term-18",
+              "c-a2-2"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "c-a2-term-19"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "c-a2-3"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "c-b5-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "c-b5-2"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "c-b3-1"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "c-b3-2"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "c-b3-3"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          }
+        ]
+      }
+    },
+    "L0-PLN-001-C002": {
+      "points_sha256": "b63ec680d74605912466eda0793b6cc4edcfef8d818545e16740cca7ed11d1d9",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-b3-1"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-b5-expansion-balance"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-b5-expansion-pause-scope"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-a3-pln001c002-restructure-time-attachment"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-a3-pln001c002-state-versus-workload"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-a3-pln001c002-quota-owner-head"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-a2-pln001c002-calculate-judgment"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-b5-pln001c002-feasibility-promise"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "a-b5-pln001c002-delivery-label"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "a-a2-term-3"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "a-a2-term-12"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 13,
+            "refs": [
+              "a-a3-context-missing-information-and-unit"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 14,
+            "refs": [
+              "a-a3-context-nested-choice-cleft"
+            ],
+            "category": "sentences",
+            "subtype": "S3"
+          },
+          {
+            "point": 15,
+            "refs": [
+              "a-b3-context-environment-wait-bridge"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 16,
+            "refs": [
+              "a-a3-context-increment-baseline"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 17,
+            "refs": [
+              "a-b3-context-budget-selection-bridge"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 18,
+            "refs": [
+              "a-a3-context-consumption-versus-scope",
+              "a-b7-context-full-scope-entity"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 19,
+            "refs": [
+              "a-b7-context-coverage-domain"
+            ],
+            "category": "references",
+            "subtype": "R3"
+          },
+          {
+            "point": 20,
+            "refs": [
+              "a-b7-context-version-identity"
+            ],
+            "category": "references",
+            "subtype": "R1"
+          },
+          {
+            "point": 21,
+            "refs": [
+              "a-a2-term-19"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 22,
+            "refs": [
+              "a-a2-term-20"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 23,
+            "refs": [
+              "a-a2-term-21"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 24,
+            "refs": [
+              "a-a2-term-22"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-b5-expansion-actual-work"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-a3-expansion-resource-recipient"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-b5-pln001c002-feasibility-promise"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-b5-pln001c002-delivery-label"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a3-pln001c002-member-commitment-information"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-a3-pln001c002-result-alignment-attribute"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a3-pln001c002-batch-workflow-attachment"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a2-term-1"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-a2-term-3"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "b-b7-context-concurrent-participants"
+            ],
+            "category": "references",
+            "subtype": "R3"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "b-a3-context-shared-duration-head"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "b-a2-term-25"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 13,
+            "refs": [
+              "b-a2-term-26"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 14,
+            "refs": [
+              "b-a2-term-10"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          }
+        ]
+      }
+    },
+    "L0-PLN-002-C002": {
+      "points_sha256": "16334b58ebf326733870bc2e29c55649f11a4df822f5f8daca3d62164e9ba83c",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-b5-expansion-assignment-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-b5-expansion-owner-commitment"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-a3-pln002c002-commitment-information"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-a3-pln002c002-source-predicate"
+            ],
+            "category": "modifiers",
+            "subtype": "M3"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-a3-pln002c002-material-attributes"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-a3-pln002c002-undecided-propositions"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-a2-term-10"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-a2-term-11"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-a2-term-12"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "a-a3-completion-basis-output"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "a-b3-completion-task-mapping"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "a-b7-completion-restructure-anchor"
+            ],
+            "category": "references",
+            "subtype": "R1"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-a3-expansion-total-count"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-a2-expansion-review-score"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-a2-expansion-acceptance-handoff",
+              "b-a2-term-18"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-b5-expansion-review-progress"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a2-term-11"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-a3-pln002c002-shared-schema-head"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a3-pln002c002-result-carrier"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a3-pln002c002-archive-steps"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-a3-pln002c002-pending-count"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "b-a3-completion-negation-packaging"
+            ],
+            "category": "sentences",
+            "subtype": "S3"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "b-a3-completion-discussion-event"
+            ],
+            "category": "modifiers",
+            "subtype": "M3"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "b-b7-completion-assertion-identity"
+            ],
+            "category": "references",
+            "subtype": "R1"
+          },
+          {
+            "point": 13,
+            "refs": [
+              "b-a2-completion-joint-viewing"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 14,
+            "refs": [
+              "b-a3-completion-relative-scope"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 15,
+            "refs": [
+              "b-a3-completion-event-role-head"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 16,
+            "refs": [
+              "b-a2-completion-handoff-recipient"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 17,
+            "refs": [
+              "b-a3-completion-implementation-head",
+              "b-b7-completion-implementation-identity",
+              "b-a2-term-19"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 18,
+            "refs": [
+              "b-a2-term-20"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          }
+        ]
+      }
+    },
+    "L0-PLN-003-C001": {
+      "points_sha256": "1fb300f05acb43ae687ea32d4726fdb5e85de337c5d18f95cd2a0459b2488841",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-a3-feedback-01"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-a3-feedback-02"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-b5-feedback-03"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-a3-feedback-04"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-a2-feedback-05"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-a2-feedback-06"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-a3-feedback-07"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-b7-feedback-09"
+            ],
+            "category": "references",
+            "subtype": "R2"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "a-a3-feedback-10"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "a-a2-feedback-11"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 12,
+            "refs": [
+              "a-a3-feedback-12"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 13,
+            "refs": [
+              "a-b5-feedback-13"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 14,
+            "refs": [
+              "a-a3-feedback-14"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 15,
+            "refs": [
+              "a-a3-feedback-15"
+            ],
+            "category": "sentences",
+            "subtype": "S3"
+          },
+          {
+            "point": 16,
+            "refs": [
+              "a-a3-feedback-16"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 17,
+            "refs": [
+              "a-b3-feedback-17"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 18,
+            "refs": [
+              "a-b3-feedback-18"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 19,
+            "refs": [
+              "a-b5-reaudit-2"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 20,
+            "refs": [
+              "a-a2-term-8"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-b3-feedback-01"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-a3-feedback-02"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-b5-feedback-03"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-b3-feedback-04"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a3-feedback-05"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-a3-feedback-06",
+              "b-a3-feedback-08"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a3-feedback-07"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a2-feedback-09",
+              "b-a2-term-10"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-a3-feedback-10"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "b-b5-reaudit-1",
+              "b-b5-pln003-followup"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "b-b5-reaudit-2"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          }
+        ],
+        "c": [
+          {
+            "point": 1,
+            "refs": [
+              "c-a2-feedback-01",
+              "c-a2-term-2"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          }
+        ]
+      }
+    },
+    "L0-PLN-006-C001": {
+      "points_sha256": "53d553f1019abb308d8d61a852c8c767c83e4f76e881a827d63d99856357d518",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-a2-term-10"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-a3-v4-parallel"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-a3-v5-evidence-carrier"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-a3-v5-basis-result"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-a2-v5-update"
+            ],
+            "category": "collocations",
+            "subtype": "C2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-a3-v5-link-status"
+            ],
+            "category": "modifiers",
+            "subtype": "M3"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-a3-v5-mark-state"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-a2-v5-obstacle"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "a-a3-v5-new-handling"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "a-a3-v5-description-source"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-b5-reaudit-2"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-a3-v4-condition"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-a3-v4-task-owner"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a2-v5-obstacle"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-a3-v5-basis-result"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a3-feedback-completed-action"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a2-feedback-acceptance-handoff"
+            ],
+            "category": "words",
+            "subtype": "W2"
+          }
+        ],
+        "c": [
+          {
+            "point": 1,
+            "refs": [
+              "c-a3-v4-result-fields"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "c-b5-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "c-a2-v4-priority"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "c-b3-v4-success-entry"
+            ],
+            "category": "discourse",
+            "subtype": "D3"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "c-b7-v4-two-deliverables"
+            ],
+            "category": "references",
+            "subtype": "R2"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "c-a3-v4-scheduled-run"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          }
+        ]
+      }
+    },
+    "L0-QRY-002-C001": {
+      "points_sha256": "1b1d713e8bc6beb1e278df021174de0ebf5e7a0ff48152cfb2e110ef6cc23acb",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-b5-reaudit-2"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-b5-reaudit-3"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-b5-reaudit-4",
+              "a-b5-layered-deadline-status"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-b7-reaudit-1"
+            ],
+            "category": "references",
+            "subtype": "R2"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-b5-layered-score-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-b5-discourse-grade-scope"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-b5-discourse-completion-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-a3-discourse-recovery-agent"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 10,
+            "refs": [
+              "a-a3-discourse-deadline-agent"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 11,
+            "refs": [
+              "a-a3-discourse-followup-agent"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-a2-term-1"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-b5-reaudit-2"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-b5-reaudit-3"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-a3-layered-completed-provision"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-a2-layered-review-score"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-b5-layered-rubric-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a3-discourse-stage-mix"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-b5-discourse-blocker-result"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          }
+        ],
+        "c": [
+          {
+            "point": 1,
+            "refs": [
+              "c-a2-term-1"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "c-b5-1"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "c-b5-reaudit-2"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "c-a3-layered-checklist-types"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "c-a3-layered-reproduction-scope"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "c-b5-discourse-repo-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          }
+        ]
+      }
+    },
+    "L0-QRY-003-C001": {
+      "points_sha256": "fed5931a580ad17951d3dbd2ad61117118f50f00e8c2b86415445faa17d0d385",
+      "versions": {
+        "a": [
+          {
+            "point": 1,
+            "refs": [
+              "a-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "a-b5-layered-dataset-owner"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "a-a2-layered-deadline-collocation"
+            ],
+            "category": "collocations",
+            "subtype": "C3"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "a-a3-layered-required-fields"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "a-b5-information-selection-use"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "a-b5-information-source-cutoff"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "a-a3-information-modifier-binding",
+              "a-a2-term-12"
+            ],
+            "category": "modifiers",
+            "subtype": "M2"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "a-a3-information-execution-object"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "a-b5-information-task-source-use"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          }
+        ],
+        "b": [
+          {
+            "point": 1,
+            "refs": [
+              "b-a2-term-23"
+            ],
+            "category": "words",
+            "subtype": "W1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "b-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "b-b5-reaudit-2"
+            ],
+            "category": "discourse",
+            "subtype": "D2"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "b-b5-layered-assessment-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "b-b5-layered-data-progress"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "b-b5-layered-repair-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 7,
+            "refs": [
+              "b-a3-layered-task-state"
+            ],
+            "category": "modifiers",
+            "subtype": "M1"
+          },
+          {
+            "point": 8,
+            "refs": [
+              "b-a3-layered-chain-check-agent"
+            ],
+            "category": "sentences",
+            "subtype": "S1"
+          },
+          {
+            "point": 9,
+            "refs": [
+              "b-a3-layered-next-check-types"
+            ],
+            "category": "sentences",
+            "subtype": "S2"
+          }
+        ],
+        "c": [
+          {
+            "point": 1,
+            "refs": [
+              "c-b5-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 2,
+            "refs": [
+              "c-b5-reaudit-1"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 3,
+            "refs": [
+              "c-b5-layered-package-confirmation"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 4,
+            "refs": [
+              "c-b5-layered-repo-status"
+            ],
+            "category": "discourse",
+            "subtype": "D1"
+          },
+          {
+            "point": 5,
+            "refs": [
+              "c-a3-layered-absolute-score-route"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          },
+          {
+            "point": 6,
+            "refs": [
+              "c-a3-layered-dataset-score-types"
+            ],
+            "category": "collocations",
+            "subtype": "C1"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "revision": "2026-12-08-term-inventory-v1",
+  "terms": {
+    "回归": {
+      "term": "回归",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "server": {
+      "term": "Server",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "g2": {
+      "term": "G2",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "g4": {
+      "term": "G4",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "闭环": {
+      "term": "闭环",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "mbr": {
+      "term": "MBR",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "case": {
+      "term": "Case",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "收敛": {
+      "term": "收敛",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "写回": {
+      "term": "写回",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "去重": {
+      "term": "去重",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "owner": {
+      "term": "Owner",
+      "familiarity": "熟悉",
+      "basis": "用户确认熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：这些词在项目材料中已出现，读者熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "benchmark": {
+      "term": "benchmark",
+      "familiarity": "熟悉",
+      "basis": "问题同词",
+      "evidence": "问题同词",
+      "evidence_quote": "请每天[11:30]生成一份benchmark项目的项目日报",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "判定口径": {
+      "term": "判定口径",
+      "familiarity": "熟悉",
+      "basis": "用户确认已知该术语含义",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：「判定口径」已知",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "版本号": {
+      "term": "版本号",
+      "familiarity": "不适用",
+      "basis": "版本标识不参与用词熟悉度评估",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：版本号已归为不适用",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "项目认知": {
+      "term": "项目认知",
+      "familiarity": "未确认",
+      "basis": "暂无熟悉证据，项目材料中未确认出现",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：不知该术语，材料中未发现",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "发布就绪": {
+      "term": "发布就绪",
+      "familiarity": "未确认",
+      "basis": "暂无熟悉证据，项目材料中未确认出现",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-08 用户确认：不知该术语，材料中未发现",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "收口": {
+      "term": "收口",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "留证": {
+      "term": "留证",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "全量对账": {
+      "term": "全量对账",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "关口": {
+      "term": "关口",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "装得下": {
+      "term": "装得下",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "有效产能": {
+      "term": "有效产能",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "锁范围": {
+      "term": "锁范围",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "净可用时间": {
+      "term": "净可用时间",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "验收衔接": {
+      "term": "验收衔接",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "倒排": {
+      "term": "倒排",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "签收": {
+      "term": "签收",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户确认：陌生词，读者不熟悉，需解释",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "数据链接": {
+      "term": "数据链接",
+      "familiarity": "未确认",
+      "basis": "用户 review 确认为陌生词",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 gold 问题点：数据链接不是当前读者熟悉的表达",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "最小信息": {
+      "term": "最小信息",
+      "familiarity": "未确认",
+      "basis": "用户 review 确认为陌生词",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 gold：最小信息未按当前读者习惯说明含义",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "登记状态": {
+      "term": "登记状态",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生表达",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户逐条 review 确认：读者不熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "最小内容": {
+      "term": "最小内容",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生表达",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户逐条 review 确认：读者不熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "复跑": {
+      "term": "复跑",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生表达",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-09 用户逐条 review 确认：读者不熟悉",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    }
+  }
+}
