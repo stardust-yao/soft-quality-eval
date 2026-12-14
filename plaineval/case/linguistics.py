@@ -18,7 +18,7 @@ def source_units(raw):
         else:
             prefix = re.match(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)、]\s+)?", body).end()
             spans = [(prefix + m.start(), prefix + m.end()) for m in
-                     re.finditer(r"[^。！？]+(?:[。！？]+|$)", body[prefix:])]
+                     re.finditer(r"[^。！？；]+(?:[。！？；]+|$)", body[prefix:])]
             kind = "heading" if is_heading else "prose"
         for start, end in spans:
             start += len(body[start:end]) - len(body[start:end].lstrip())
