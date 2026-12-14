@@ -1,0 +1,266 @@
+"""strict_eval.py — 严格判据 + 受影响字数打分的完整评估器。
+
+与 plaineval/grader/llm_judge.py 的宽松 LLMJudge 不同，本模块是「从严」判据：
+
+判据（从严 + 两条豁免）：
+- 术语没解释 / 只否定排除 / 主语指代不明 / 真实歧义 / 时间状态不清 → issue；
+- 豁免①：引用 Repo 原话不要求展开（如「先用少量真实 case 验证」）；
+- 豁免②：不制造不存在的歧义（如「首版本地实现」只有「首版+本地实现」一种读法）；
+- reason 要求具体到词/短语，悬停标注时能看懂「到底哪个词、哪个指代有问题」。
+
+打分：总分 = 100 × (1 − 受影响字数 / 回答总字数)，重叠区间只计一次。
+（这是线上报告 v16 的实际公式；README 里「100 − 问题数」是更早的协议，二者不同。）
+
+Provider 无关，配置优先级同 llm_judge.py：
+  PLEVAL_LLM_BASE_URL / PLEVAL_LLM_MODEL / PLEVAL_LLM_API_KEY 环境变量，或构造参数。
+默认 base_url=https://api.deepseek.com, model=deepseek-chat。
+
+用法：
+    from plaineval.strict_eval import StrictJudge, evaluate
+    judge = StrictJudge()
+    result = evaluate(raw_text, query_text, judge)
+    # result: {"score", "affected", "total", "problems", "findings"}
+    # findings 每个含 module/rule/g/quote/reason，供报告原文标注。
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+
+from plaineval.case.linguistics import source_units, tokenize
+from plaineval.grader import (cohesion, completion, context, discourse,
+                              information, reply)
+from plaineval.grader.llm_judge import _post, LEVEL_CRITERIA
+
+# 规则预筛信号：命中才进入 LLM 精判，控制调用量。
+SIGNALS = re.compile(
+    r"不能|不代表|不等于|不足以|未核实|未取得|尚未|尚无|没有|未(?:能|曾|再)|"
+    r"状态|进度|完成|进行中|未知|未决|待定|待确认|"
+    r"\d+\s*(?:条|项|个|份|次|名|人)|数量|额度|规模|一小批|一批|"
+    r"日期|截止|时间点|时间要求|今天|下班前|下午|中午|"
+    r"中心语|对象|接受者|负责人|分工|对齐|基线|范围")
+NEG = re.compile(
+    r"(?:不能|不足以|尚未|仍未|未能|没有|无法|无从|未)"
+    r"[^，,；;。！？]{0,24}?"
+    r"(?:确认|核实|补齐|承诺|判断|认定|出|提供|得到|完成|明确|给出|取得|得出|定|提交|交付)")
+SUBJ_GAP = re.compile(
+    r"(?:一小批|一批|部分|若干|大量|少量|多个|一些|几项|某项)(?![的个条项份次名种])"
+    r"|(?:提交|交付|登记|验收|评分|评估|测试)(?:已|已经|尚未|未|将|需要|可以|正在)")
+
+
+class StrictJudge:
+    """从严判据：稍有影响理解就判 issue，但遵守两条豁免，reason 具体到词/短语。"""
+
+    def __init__(self, base_url=None, model=None, api_key=None,
+                 temperature=0.0, timeout=60):
+        self.base_url = (base_url or os.environ.get("PLEVAL_LLM_BASE_URL")
+                         or "https://api.deepseek.com")
+        self.model = model or os.environ.get("PLEVAL_LLM_MODEL") or "deepseek-chat"
+        self.api_key = (api_key or os.environ.get("PLEVAL_LLM_API_KEY")
+                        or os.environ.get("OPENAI_API_KEY") or "")
+        self.temperature = temperature
+        self.timeout = timeout
+        self.criteria = "\n".join(LEVEL_CRITERIA.values())
+
+    def batch(self, items, batch_size=8):
+        """items: [(fragment, query), ...] → [{verdict, level, reason}, ...] 一一对应。"""
+        results = []
+        for i in range(0, len(items), batch_size):
+            chunk = items[i:i + batch_size]
+            listed = "\n\n".join(f"[片段{j}]\n读者问题：{q}\n原文：{f}"
+                                 for j, (f, q) in enumerate(chunk))
+            prompt = (
+                "你是评估 PMO Agent 回复「可理解性」的判官。按下列判据逐段检查原文片段。\n\n"
+                f"{self.criteria}\n\n"
+                "判为「问题(issue)」的情形（任一条成立即 issue）：\n"
+                "1. 术语/领域词没解释，读者读不懂含义；\n"
+                "2. 只做否定排除（不能说X/不能视为X/不代表X），没给实际状态或正向结论；\n"
+                "3. 主语、动作对象或指代不明，读者要猜「谁/什么东西」；\n"
+                "4. 修饰关系或并列层级真的存在多种合理解读，读者要停下回看才能分清；\n"
+                "5. 时间/状态/进度分不清，读者不知道现在是完成还是没完成。\n\n"
+                "豁免（下列情况判 clear，不算问题）：\n"
+                "- 片段引用项目资料/Repo 原话，原话措辞是既定事实，不要求展开或精确化"
+                "（如「先用少量真实 case 验证」）。\n"
+                "- 只有一种自然读法、不存在真实歧义（如「首版本地实现」只能读成"
+                "「首版+本地实现」，不要切成「首版本/地实现」这种不存在的词）。\n\n"
+                "只有读者「一步就能直接得到状态/结果/下一步」且无上述问题才是 clear。\n"
+                "稍有影响理解就判 issue，宁可从严；但必须遵守上面的豁免，不要为找问题而制造问题。\n\n"
+                f"{listed}\n\n"
+                "逐个片段判断，输出 JSON 数组（顺序与片段编号一致），不要其他文字：\n"
+                '[{"verdict": "issue" 或 "clear", "level": "P/S/D 或空", '
+                '"reason": "针对该片段具体说明：哪个词没解释／哪个指代不明／哪句只否定没给正向结论'
+                '／哪个并列或修饰分不清，要具体到词或短语，一句话大白话"}, ...]'
+            )
+            raw = _post(self.base_url, self.api_key, self.model,
+                        [{"role": "user", "content": prompt}],
+                        self.temperature, 300 * len(chunk), self.timeout)
+            parsed = self._parse_list(raw)
+            for j in range(len(chunk)):
+                results.append(parsed[j] if j < len(parsed)
+                               else {"verdict": "clear", "level": "", "reason": ""})
+        return results
+
+    @staticmethod
+    def _parse_list(raw):
+        m = re.search(r"\[.*\]", raw.strip(), flags=re.S)
+        if not m:
+            return []
+        try:
+            parsed = json.loads(m.group())
+        except json.JSONDecodeError:
+            return []
+        out = []
+        for p in parsed:
+            if isinstance(p, dict):
+                out.append({"verdict": p.get("verdict", "clear"),
+                            "level": p.get("level", "") or "",
+                            "reason": p.get("reason", "") or ""})
+            else:
+                out.append({"verdict": "clear", "level": "", "reason": ""})
+        return out
+
+
+def deterministic(raw, query, term_inventory_path=None):
+    """确定性规则 + 术语库，产出候选（g 为句子序号；familiarity 无 g）。"""
+    rows = source_units(raw)
+    for row in rows:
+        row["tokens"] = tokenize(row["text"])
+    findings = []
+    for name, mod in (("discourse", discourse), ("information", information),
+                      ("cohesion", cohesion), ("reply", reply),
+                      ("context", context), ("completion", completion)):
+        try:
+            kwargs = {"query": query, "raw": raw}
+            if name == "cohesion":
+                kwargs["entity_aliases"] = None
+            for item in mod.analyze_document(rows, **kwargs) or []:
+                if not isinstance(item, dict):
+                    continue
+                for cand in item.get("candidates", []):
+                    ev = cand.get("evidence") or {}
+                    findings.append({"module": name, "rule": cand.get("rule", "?"),
+                                     "g": item.get("g"), "quote": ev.get("quote", "")})
+        except Exception:
+            pass
+    # 术语库发现（可选）：路径不存在则跳过
+    inv_path = term_inventory_path or os.environ.get("PLEVAL_TERM_INVENTORY")
+    if inv_path and os.path.exists(inv_path):
+        try:
+            from plaineval.grader.familiarity import load_inventory, discover
+            from plaineval.data.terms import TermInventory
+            inv_list = load_inventory(inv_path)
+            term_inv = TermInventory()
+            for item in discover(raw, inv_list):
+                v = term_inv.judge(item["concept"])
+                if v.get("is_issue"):
+                    findings.append({"module": "familiarity", "rule": item["concept"],
+                                     "g": None, "quote": item["surface"]})
+        except Exception:
+            pass
+    return rows, findings
+
+
+def total_chars(raw):
+    return len(re.sub(r"\s+", "", raw))
+
+
+def affected_chars(raw, rows, issues):
+    """受影响字数：词/词组问题计片段；句/语段问题计完整句；区间合并去重。"""
+    intervals = []
+    sent_by_g = {r["g"]: r for r in rows if r.get("g") is not None}
+    for it in issues:
+        g = it.get("g")
+        if it.get("module") == "familiarity" or g is None:
+            q = re.sub(r"[\*\#\>`\|]", "", it.get("quote", "")).strip()
+            if " / " in q:
+                q = q.split(" / ")[0].strip()
+            if len(q) < 2:
+                continue
+            start = raw.find(q)
+            if start >= 0:
+                intervals.append((start, start + len(q)))
+        else:
+            row = sent_by_g.get(g)
+            if row:
+                intervals.append((row["start"], row["start"] + len(row["text"])))
+    if not intervals:
+        return 0
+    intervals.sort()
+    merged = []
+    for s, e in intervals:
+        if merged and s <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+        else:
+            merged.append((s, e))
+    return sum(e - s for s, e in merged)
+
+
+def affected_spans(raw, rows, findings):
+    """受影响区间（供报告原文标注）：每个区间带去重后的 reason 列表。"""
+    spans = []
+    sent_by_g = {r["g"]: r for r in rows if r.get("g") is not None}
+    for f in findings:
+        g = f.get("g")
+        reason = (f.get("reason") or "").strip()
+        if f.get("module") == "familiarity" or g is None:
+            q = re.sub(r"[\*\#\>`\|]", "", f.get("quote", "")).strip()
+            if " / " in q:
+                q = q.split(" / ")[0].strip()
+            if len(q) < 2:
+                continue
+            start = raw.find(q)
+            if start >= 0:
+                spans.append((start, start + len(q), reason))
+        else:
+            row = sent_by_g.get(g)
+            if row:
+                spans.append((row["start"], row["start"] + len(row["text"]), reason))
+    spans.sort(key=lambda x: x[0])
+    merged = []
+    for s, e, r in spans:
+        if merged and s <= merged[-1][1]:
+            ms, me, mrs = merged[-1]
+            new = mrs + ([r] if r and r not in mrs else [])
+            merged[-1] = (ms, max(me, e), new)
+        else:
+            merged.append((s, e, [r] if r else []))
+    return merged
+
+
+def evaluate(raw, query, judge, term_inventory_path=None):
+    """完整评估：规则候选 → LLM 精判（从严+豁免）→ 受影响字数打分。"""
+    rows, det = deterministic(raw, query, term_inventory_path)
+    rule_gs = {f["g"] for f in det if f["module"] != "familiarity" and f.get("g") is not None}
+    covered = rule_gs | {f["g"] for f in det if f.get("g") is not None}
+    cand = {}
+    for g in rule_gs:
+        cand[g] = next(r for r in rows if r["g"] == g)["text"]
+    for row in rows:
+        if row.get("kind") != "prose" or row["g"] in covered:
+            continue
+        text = row["text"].strip()
+        if len(text) < 14:
+            continue
+        if SUBJ_GAP.search(text) or NEG.search(text) or SIGNALS.search(text):
+            cand[row["g"]] = text
+    items = [(t, query) for t in cand.values()]
+    verdicts = judge.batch(items) if items else []
+    g2text = list(cand.keys())
+    jargon = [{"module": "familiarity", "rule": f["rule"], "g": None, "quote": f["quote"],
+               "reason": f"术语「{f['rule']}」在项目资料和正文里都没解释，读者可能读不懂含义"}
+              for f in det if f["module"] == "familiarity"]
+    llm_issues = []
+    for g, v in zip(g2text, verdicts):
+        if v["verdict"] == "issue":
+            mods = [f["module"] for f in det if f.get("g") == g and f["module"] != "familiarity"]
+            mod = mods[0] if mods else "context"
+            reason = v.get("reason", "") or "读者要停下回看、补一步推理才能读懂这段"
+            llm_issues.append({"module": mod, "rule": "llm-issue", "g": g, "quote": cand[g],
+                               "reason": reason})
+    issues = jargon + llm_issues
+    aff = affected_chars(raw, rows, issues)
+    total = total_chars(raw)
+    score = round(100 * (1 - aff / total), 2) if total else 0
+    return {"score": score, "affected": aff, "total": total,
+            "problems": len(issues), "findings": issues}
