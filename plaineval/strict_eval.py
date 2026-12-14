@@ -221,7 +221,8 @@ def deterministic(raw, query, term_inventory_path=None):
                 v = term_inv.judge(item["concept"])
                 if v.get("is_issue"):
                     findings.append({"module": "familiarity", "rule": item["concept"],
-                                     "g": None, "quote": item["surface"]})
+                                     "g": None, "quote": item["surface"],
+                                     "start": item["start"], "end": item["end"]})
         except Exception:
             pass
     return rows, findings
@@ -275,9 +276,15 @@ def affected_spans(raw, rows, findings):
                 q = q.split(" / ")[0].strip()
             if len(q) < 2:
                 continue
-            start = raw.find(q)
-            if start >= 0:
-                spans.append((start, start + len(q), reason))
+            # 优先用 start/end（discover 词边界定位），否则 raw.find（会误定位到同词首现位置）
+            if f.get("start") is not None and f.get("end") is not None:
+                start, end = f["start"], f["end"]
+            else:
+                start = raw.find(q)
+                if start < 0:
+                    continue
+                end = start + len(q)
+            spans.append((start, end, reason))
         else:
             row = sent_by_g.get(g)
             if row:
