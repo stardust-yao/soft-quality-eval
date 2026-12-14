@@ -443,6 +443,7 @@ def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_pa
     verdicts = judge.batch(items) if items else []
     g2text = list(cand.keys())
     jargon = [{"module": "familiarity", "rule": f["rule"], "g": None, "quote": f["quote"],
+               "start": f.get("start"), "end": f.get("end"),
                "reason": f"术语「{f['rule']}」在项目资料和正文里都没解释，读者可能读不懂含义"}
               for f in det if f["module"] == "familiarity"]
     # 生僻搭配：误判率高，已关掉。生僻词/搭配走术语库人工加（unfamiliar_collocations 仅供候选提示，不自动进 findings）
