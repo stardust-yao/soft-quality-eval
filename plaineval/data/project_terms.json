@@ -330,6 +330,16 @@
       "explanation_quote": null,
       "project": "PMO Agent",
       "note": ""
+    },
+    "评测路线": {
+      "term": "评测路线",
+      "familiarity": "未确认",
+      "basis": "用户确认生僻组合，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-14 用户确认：「评测路线收敛」这个组合不熟悉，repo 里没提过，也不是常见表达",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
     }
   }
 }
