@@ -47,6 +47,22 @@ NEG = re.compile(
 SUBJ_GAP = re.compile(
     r"(?:一小批|一批|部分|若干|大量|少量|多个|一些|几项|某项)(?![的个条项份次名种])"
     r"|(?:提交|交付|登记|验收|评分|评估|测试)(?:已|已经|尚未|未|将|需要|可以|正在)")
+# 轻动词 + 事物名词宾语，缺名物化中心语（「统筹用例」应说「统筹用例的收集/固定」）。
+# 只保留真轻动词（含义宽泛、需事件宾语）：完成/实现/达成/主导是普通动词，不算；
+# 负责(?!人|的) 排除「负责人」「负责的」这类非动宾用法。
+# 双向负向前瞻：动作中心语在宾语前（「固定 case」）或后（「case 的收集」）都算完整，不判。
+# SEP 排除引号，不跨引号匹配，避免「无法推进」…「平台不支持」这类跨短语误伤。
+LIGHT_VERB = r"统筹|负责(?!人|的)|推进|开展|落实"
+THING_NOUN = (r"用例|资料|基线|评分器|日志|文档|报告|工具|平台|环境|名单|清单|目录|文件"
+              r"|版本|分支|仓库|权限|指标|阈值|范围|口径|case")
+ACTION_NOUN = (r"收集|整理|固定|开发|搭建|执行|编写|验证|评审|测试|试跑|评测|验收|交接|提交"
+               r"|交付|更新|核实|确认|梳理|排查|回归|修复|维护|部署|配置|评估|评分|汇总|说明|记录")
+SEP = r'。；！？"“”‘’「」'
+MISSING_HEAD = re.compile(
+    r"(?:" + LIGHT_VERB + r")"
+    r"(?![^" + SEP + r"]{0,12}?(?:" + ACTION_NOUN + r")[^" + SEP + r"]{0,6}?(?:" + THING_NOUN + r"))"
+    r"[^" + SEP + r"]{0,16}?(?:" + THING_NOUN + r")"
+    r"(?![^" + SEP + r"]{0,2}(?:" + ACTION_NOUN + r"))")
 
 
 class StrictJudge:
@@ -228,6 +244,20 @@ def affected_spans(raw, rows, findings):
     return merged
 
 
+def missing_head_reason(text):
+    """缺中心语的具体 reason：「统筹用例」→「统筹」后只跟「用例」事物名词，缺动作中心语。"""
+    m = MISSING_HEAD.search(text)
+    if not m:
+        return None
+    hit = m.group(0)
+    lv = re.search(LIGHT_VERB, hit)
+    tn = re.search(THING_NOUN, hit)
+    verb = lv.group(0) if lv else ""
+    thing = tn.group(0) if tn else ""
+    return (f"「{verb}」后面只跟了「{thing}」这个事物名词，缺动作中心语"
+            f"（收集/整理/固定/开发/执行/编写等），读者不知道对「{thing}」做什么")
+
+
 def evaluate(raw, query, judge, term_inventory_path=None):
     """完整评估：规则候选 → LLM 精判（从严+豁免）→ 受影响字数打分。"""
     rows, det = deterministic(raw, query, term_inventory_path)
@@ -236,13 +266,16 @@ def evaluate(raw, query, judge, term_inventory_path=None):
     cand = {}
     for g in rule_gs:
         cand[g] = next(r for r in rows if r["g"] == g)["text"]
+    missing_head = {}
     for row in rows:
         if row.get("kind") != "prose" or row["g"] in covered:
             continue
         text = row["text"].strip()
         if len(text) < 14:
             continue
-        if SUBJ_GAP.search(text) or NEG.search(text) or SIGNALS.search(text):
+        if MISSING_HEAD.search(text):
+            missing_head[row["g"]] = text
+        elif SUBJ_GAP.search(text) or NEG.search(text) or SIGNALS.search(text):
             cand[row["g"]] = text
     items = [(t, query) for t in cand.values()]
     verdicts = judge.batch(items) if items else []
@@ -251,6 +284,10 @@ def evaluate(raw, query, judge, term_inventory_path=None):
                "reason": f"术语「{f['rule']}」在项目资料和正文里都没解释，读者可能读不懂含义"}
               for f in det if f["module"] == "familiarity"]
     llm_issues = []
+    # 缺中心语：确定性规则直接判 issue，不进 LLM 主批（避免尺度漂移）
+    for g, text in missing_head.items():
+        llm_issues.append({"module": "cohesion", "rule": "missing-head", "g": g,
+                           "quote": text, "reason": missing_head_reason(text)})
     for g, v in zip(g2text, verdicts):
         if v["verdict"] == "issue":
             mods = [f["module"] for f in det if f.get("g") == g and f["module"] != "familiarity"]
