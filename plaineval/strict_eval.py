@@ -189,7 +189,7 @@ def affected_chars(raw, rows, issues):
     intervals.sort()
     merged = []
     for s, e in intervals:
-        if merged and s <= merged[-1][1]:
+        if merged and s < merged[-1][1]:
             merged[-1] = (merged[-1][0], max(merged[-1][1], e))
         else:
             merged.append((s, e))
@@ -219,7 +219,7 @@ def affected_spans(raw, rows, findings):
     spans.sort(key=lambda x: x[0])
     merged = []
     for s, e, r in spans:
-        if merged and s <= merged[-1][1]:
+        if merged and s < merged[-1][1]:
             ms, me, mrs = merged[-1]
             new = mrs + ([r] if r and r not in mrs else [])
             merged[-1] = (ms, max(me, e), new)
