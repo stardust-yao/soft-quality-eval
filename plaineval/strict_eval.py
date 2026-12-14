@@ -142,6 +142,46 @@ class StrictJudge:
                 out.append({"verdict": "clear", "level": "", "reason": ""})
         return out
 
+    def judge_collocations(self, items, batch_size=24):
+        """判断每个「词语搭配」普通读者能否一眼看懂。
+
+        items: [(term, ctx), ...] → [{term, verdict, reason}, ...]
+        生僻组合/黑话判 issue，常见表达判 clear。带上下文判断，避免孤立词误判。
+        """
+        results = []
+        for i in range(0, len(items), batch_size):
+            chunk = items[i:i + batch_size]
+            prompt = (
+                "判断下面每个「词语搭配」在它的上下文里，普通读者（非项目成员，第一次看这份报告）能否一眼看懂：\n"
+                "判「issue」= 生僻组合/黑话，读者要停下想、或不知道在说什么；\n"
+                "判「clear」= 常见表达，或从上下文能直接理解。\n\n"
+                "锚点（固定标准）：\n"
+                "[clear] 频道讨论 —— 常见表达\n"
+                "[clear] 文件内容 —— 常见表达\n"
+                "[issue] 评测路线 —— 生僻组合，读者不知道「评测的路线」是什么\n"
+                "[issue] 建单 —— 黑话，读者读不懂\n\n"
+                "待判断列表（搭配 —— 上下文）：\n"
+                + "\n".join(f"- {t} —— {ctx}" for t, ctx in chunk) + "\n\n"
+                '逐个判断，输出 JSON 数组（顺序一致）：[{"term":"...","verdict":"issue"或"clear"}, ...]'
+            )
+            raw = _post(self.base_url, self.api_key, self.model,
+                        [{"role": "user", "content": prompt}],
+                        self.temperature, 300 * len(chunk), self.timeout)
+            m = re.search(r"\[.*\]", raw.strip(), flags=re.S)
+            try:
+                parsed = json.loads(m.group()) if m else []
+            except json.JSONDecodeError:
+                parsed = []
+            for j in range(len(chunk)):
+                term = chunk[j][0]
+                if j < len(parsed) and isinstance(parsed[j], dict):
+                    results.append({"term": term,
+                                    "verdict": parsed[j].get("verdict", "clear"),
+                                    "reason": parsed[j].get("reason", "") or ""})
+                else:
+                    results.append({"term": term, "verdict": "clear", "reason": ""})
+        return results
+
 
 def deterministic(raw, query, term_inventory_path=None):
     """确定性规则 + 术语库，产出候选（g 为句子序号；familiarity 无 g）。"""
@@ -264,8 +304,53 @@ def missing_head_reason(text):
             f"（收集/整理/固定/开发/执行/编写等），读者不知道对「{thing}」做什么")
 
 
-def evaluate(raw, query, judge, term_inventory_path=None):
-    """完整评估：规则候选 → LLM 精判（从严+豁免）→ 受影响字数打分。"""
+COLLOC_STOP = {"无法", "无", "不", "可", "尚未", "未", "已", "的", "了",
+               "内", "版", "作", "单", "跑", "线"}
+
+
+def unfamiliar_collocations(raw, query, repo_doc="", colloc_path=None):
+    """维基搭配库生僻搭配候选 + 项目语料过滤，返回 [(term, ctx), ...] 供 LLM 精判。
+
+    只保留两个都 ≥2 字的实词搭配、剔除虚词碎片；在 repo 材料或 query 里出现过的排除。
+    """
+    import jieba
+    import jieba.posseg as pseg
+    from plaineval.grader.familiarity import load_wiki_collocations
+    jieba.setLogLevel(60)
+    colloc = load_wiki_collocations(colloc_path)
+    words = [(w, p) for w, p in pseg.cut(raw)]
+    cands = []
+    for i in range(len(words) - 1):
+        w1, p1 = words[i]
+        w2, p2 = words[i + 1]
+        if not (len(w1) >= 2 and len(w2) >= 2):
+            continue
+        if p1[0] not in "nva" or p2[0] not in "nva":
+            continue
+        if w1 in COLLOC_STOP or w2 in COLLOC_STOP:
+            continue
+        if colloc.get(f"{w1} {w2}", 0) >= 1:
+            continue
+        cands.append(f"{w1} {w2}")
+    corpus = f"{repo_doc or ''}\n{query or ''}"
+    cands = [c for c in cands if c.replace(" ", "") not in corpus]
+    cands = sorted(set(cands))
+    out = []
+    for combo in cands:
+        term = combo.replace(" ", "")
+        idx = raw.find(term)
+        if idx >= 0:
+            ctx = raw[max(0, idx - 20):idx + len(term) + 20].replace("\n", " ")
+            out.append((term, ctx))
+    return out
+
+
+def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_path=None):
+    """完整评估：规则候选 → LLM 精判（从严+豁免）→ 受影响字数打分。
+
+    repo_doc：项目材料全文（过滤项目内部熟悉搭配）；colloc_path：维基搭配库路径。
+    二者任一提供才启用「生僻搭配」识别。
+    """
     rows, det = deterministic(raw, query, term_inventory_path)
     rule_gs = {f["g"] for f in det if f["module"] != "familiarity" and f.get("g") is not None}
     covered = rule_gs | {f["g"] for f in det if f.get("g") is not None}
@@ -289,6 +374,18 @@ def evaluate(raw, query, judge, term_inventory_path=None):
     jargon = [{"module": "familiarity", "rule": f["rule"], "g": None, "quote": f["quote"],
                "reason": f"术语「{f['rule']}」在项目资料和正文里都没解释，读者可能读不懂含义"}
               for f in det if f["module"] == "familiarity"]
+    # 生僻搭配：维基候选 + LLM 精判（带上下文），判 issue 才计入
+    if repo_doc or colloc_path:
+        try:
+            colloc_items = unfamiliar_collocations(raw, query, repo_doc, colloc_path)
+            if colloc_items:
+                for v in judge.judge_collocations(colloc_items):
+                    if v["verdict"] == "issue":
+                        jargon.append({"module": "familiarity", "rule": v["term"],
+                                       "g": None, "quote": v["term"],
+                                       "reason": f"「{v['term']}」是生僻组合/黑话，读者可能读不懂"})
+        except Exception:
+            pass
     llm_issues = []
     # 缺中心语：确定性规则直接判 issue，不进 LLM 主批（避免尺度漂移）
     for g, text in missing_head.items():
