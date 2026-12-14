@@ -95,7 +95,8 @@ class StrictJudge:
                 "1. 术语/领域词没解释，读者读不懂含义；\n"
                 "2. 只做否定排除（不能说X/不能视为X/不代表X），没给实际状态或正向结论；\n"
                 "3. 主语、动作对象或指代不明，读者要猜「谁/什么东西」；\n"
-                "4. 修饰关系或并列层级真的存在多种合理解读，读者要停下回看才能分清；\n"
+                "4. 修饰关系或并列层级存在多种合理解读，或连续名词/动词堆叠导致读者读不懂在说什么"
+                "（如「取证覆盖」「来源根目录定位错误」），读者要停下回看才能分清；\n"
                 "5. 时间/状态/进度分不清，读者不知道现在是完成还是没完成。\n\n"
                 "标注锚点（判的时候务必对齐下面的尺度，正反例是固定标准）：\n"
                 "[clear] 首版本地实现 —— 只有「首版+本地实现」一种自然读法，不算歧义\n"
@@ -320,6 +321,36 @@ COLLOC_STOP = {"无法", "无", "不", "可", "尚未", "未", "已", "的", "�
                "内", "版", "作", "单", "跑", "线"}
 
 
+def detect_stacks(text, repo_doc=""):
+    """长难句候选：连续同词性堆叠（≥2 动词 或 ≥3 名词），组合不在 repo（排除固定术语）。"""
+    import jieba
+    import jieba.posseg as pseg
+    jieba.setLogLevel(60)
+    tokens = [(w, p) for w, p in pseg.cut(text)]
+    out = []
+    i = 0
+    while i < len(tokens):
+        w, p = tokens[i]
+        if p[0] not in "nv":
+            i += 1
+            continue
+        seg = [(w, p)]
+        j = i + 1
+        while j < len(tokens):
+            wj, pj = tokens[j]
+            if pj[0] == p[0]:
+                seg.append((wj, pj))
+                j += 1
+            else:
+                break
+        combo = "".join(w for w, _ in seg)
+        is_stack = (p[0] == "v" and len(seg) >= 2) or (p[0] == "n" and len(seg) >= 3)
+        if is_stack and combo not in (repo_doc or ""):
+            out.append(combo)
+        i = j
+    return out
+
+
 def extract_vobj(words):
     """动词 + 宾语中心语的动宾搭配：跳过修饰语，遇标点/连词/介词/助词停止，取最后一个实词。
 
@@ -398,7 +429,8 @@ def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_pa
         elif ABBREV_EXPAND.search(text):
             abbrev[row["g"]] = text
             hit_det = True
-        if hit_det or SUBJ_GAP.search(text) or NEG.search(text) or SIGNALS.search(text):
+        if (hit_det or SUBJ_GAP.search(text) or NEG.search(text)
+                or SIGNALS.search(text) or detect_stacks(text, repo_doc)):
             cand[row["g"]] = text
     items = [(t, query) for t in cand.values()]
     verdicts = judge.batch(items) if items else []
