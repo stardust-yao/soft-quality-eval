@@ -438,18 +438,7 @@ def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_pa
     jargon = [{"module": "familiarity", "rule": f["rule"], "g": None, "quote": f["quote"],
                "reason": f"术语「{f['rule']}」在项目资料和正文里都没解释，读者可能读不懂含义"}
               for f in det if f["module"] == "familiarity"]
-    # 生僻搭配：维基候选 + LLM 精判（带上下文），判 issue 才计入
-    if repo_doc or colloc_path:
-        try:
-            colloc_items = unfamiliar_collocations(raw, query, repo_doc, colloc_path)
-            if colloc_items:
-                for v in judge.judge_collocations(colloc_items):
-                    if v["verdict"] == "issue":
-                        jargon.append({"module": "familiarity", "rule": v["term"],
-                                       "g": None, "quote": v["term"],
-                                       "reason": f"「{v['term']}」是生僻组合/黑话，读者可能读不懂"})
-        except Exception:
-            pass
+    # 生僻搭配：误判率高，已关掉。生僻词/搭配走术语库人工加（unfamiliar_collocations 仅供候选提示，不自动进 findings）
     llm_issues = []
     # 缺中心语：确定性规则直接判 issue，不进 LLM 主批（避免尺度漂移）
     for g, text in missing_head.items():
