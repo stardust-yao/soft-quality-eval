@@ -126,11 +126,24 @@ def load_inventory(path: str | None = None) -> list[tuple[str, re.Pattern]]:
 
 
 def discover(text: str, inventory) -> list[dict]:
-    """定位候选词：最长不重叠匹配，同一概念多处出现逐条返回"""
+    """定位候选词：词边界匹配（术语只在作为独立词时命中），最长不重叠，同一概念多处逐条返回。
+
+    词边界约束防止「收口」误匹配「验收口径」里的「收」+「口」（跨词边界）。
+    """
+    import jieba
+    jieba.setLogLevel(60)
+    bounds = set()
+    cursor = 0
+    for tok in jieba.cut(text):
+        s = text.find(tok, cursor)
+        if s >= 0:
+            bounds.add(s)
+            bounds.add(s + len(tok))
+            cursor = s + len(tok)
     cands = []
     for term, rx in inventory:
         for m in rx.finditer(text):
-            if m.end() > m.start():
+            if m.end() > m.start() and m.start() in bounds and m.end() in bounds:
                 cands.append((m.start(), m.end(), term, m.group(0)))
     cands.sort(key=lambda x: (x[0], -(x[1] - x[0])))
     picked, last_end = [], -1
@@ -230,18 +243,19 @@ def collocation_candidates(text: str, colloc_path: str | None = None,
     colloc = load_wiki_collocations(colloc_path)
     words = [(w, p) for w, p in pseg.cut(text)]
     candidates, seen = [], set()
-    for i in range(len(words)):
-        for j in range(i + 1, min(i + 3, len(words)) + 1):
-            span = words[i:j]
-            if span[0][1][0] not in "nva" or span[-1][1][0] not in "nva":
-                continue
-            combo = " ".join(w for w, _ in span)
-            if combo in seen:
-                continue
-            seen.add(combo)
-            f = colloc.get(combo, 0)
-            if f < min_freq:
-                candidates.append({"collocation": combo, "freq": f})
+    for i in range(len(words) - 1):
+        # 只取相邻两词、且两个词都为实词的组合作为「搭配」；
+        # 单词交给术语库直接定位兜底，三词碎片与含虚词的组合（如「目标 与 排期」）不是搭配，排除。
+        span = words[i:i + 2]
+        if not all(p[0] in "nva" for _, p in span):
+            continue
+        combo = " ".join(w for w, _ in span)
+        if combo in seen:
+            continue
+        seen.add(combo)
+        f = colloc.get(combo, 0)
+        if f < min_freq:
+            candidates.append({"collocation": combo, "freq": f})
     return candidates
 
 
@@ -271,21 +285,38 @@ def find_unfamiliar_terms(text: str, repo_doc: str = "", query: str = "",
     - 人工标「熟悉/已解释/不适用」→ 排除（权威，覆盖前两步）
     - 未登记 → 按前两步（通用语料与项目语料均无命中 = 黑话）
     """
-    from ..data.terms import TermInventory
+    from ..data.terms import TermInventory, UNFAMILIAR
     candidates = collocation_candidates(text, colloc_path)
     candidates = project_corpus_filter(candidates, repo_doc, query)
     inventory = TermInventory()
     result = []
+    seen = set()
     for cand in candidates:
         term = cand["collocation"].replace(" ", "")
         verdict = inventory.judge(term)
         if verdict.get("is_issue") is True:
-            result.append({**cand, "term": term, "reason": verdict["reason"]})
+            reason = verdict["reason"]
         elif verdict.get("is_issue") is False:
             continue
         else:
-            result.append({**cand, "term": term,
-                           "reason": "通用语料与项目语料均无命中"})
+            reason = "通用语料与项目语料均无命中"
+        if term not in seen:
+            seen.add(term)
+            result.append({**cand, "term": term, "reason": reason})
+    # 术语库「未确认」的词直接在正文定位：覆盖单词级陌生词（收口/倒排/签收/复跑等），
+    # 它们不再作为搭配候选产出，需由人工术语库兜底召回。
+    for key, rec in inventory.terms.items():
+        if rec.get("familiarity") != UNFAMILIAR:
+            continue
+        term = rec.get("term", key)
+        hit = term in text or (term.lower() != term and term.lower() in text.lower())
+        if not hit or term in seen:
+            continue
+        verdict = inventory.judge(term)
+        if verdict.get("is_issue") is True:
+            seen.add(term)
+            result.append({"collocation": term, "freq": None,
+                           "term": term, "reason": verdict["reason"]})
     return result
 
 
