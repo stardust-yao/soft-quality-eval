@@ -63,6 +63,8 @@ MISSING_HEAD = re.compile(
     r"(?![^" + SEP + r"]{0,12}?(?:" + ACTION_NOUN + r")[^" + SEP + r"]{0,6}?(?:" + THING_NOUN + r"))"
     r"[^" + SEP + r"]{0,16}?(?:" + THING_NOUN + r")"
     r"(?![^" + SEP + r"]{0,2}(?:" + ACTION_NOUN + r"))")
+# 项目缩写未展开：「回归」=「回归测试」，单独跟名词（可信度/试跑/口径）时缺「测试」展开。
+ABBREV_EXPAND = re.compile(r"回归(?!测试)[\u4e00-\u9fff]")
 
 
 class StrictJudge:
@@ -304,14 +306,45 @@ def missing_head_reason(text):
             f"（收集/整理/固定/开发/执行/编写等），读者不知道对「{thing}」做什么")
 
 
+def abbrev_reason(text):
+    """缩写未展开的具体 reason：「回归可信度」→「回归」是「回归测试」缩写，缺「测试」。"""
+    m = re.search(r"回归([\u4e00-\u9fff]+)", text)
+    if not m:
+        return None
+    return (f"「回归」是「回归测试」的缩写，单独用读者不知道指什么，"
+            f"「回归{m.group(1)}」应展开为「回归测试的{m.group(1)}」")
+
+
 COLLOC_STOP = {"无法", "无", "不", "可", "尚未", "未", "已", "的", "了",
                "内", "版", "作", "单", "跑", "线"}
 
 
-def unfamiliar_collocations(raw, query, repo_doc="", colloc_path=None):
-    """维基搭配库生僻搭配候选 + 项目语料过滤，返回 [(term, ctx), ...] 供 LLM 精判。
+def extract_vobj(words):
+    """动词 + 宾语中心语的动宾搭配：跳过修饰语，遇标点/连词/介词/助词停止，取最后一个实词。
 
-    只保留两个都 ≥2 字的实词搭配、剔除虚词碎片；在 repo 材料或 query 里出现过的排除。
+    「讨论断言写法」→「讨论+写法」（断言是「写法」的定语，不是宾语）。
+    """
+    pairs = []
+    for i in range(len(words)):
+        w, p = words[i]
+        if p[0] != "v" or p == "vn" or len(w) < 2:
+            continue
+        head = None
+        for j in range(i + 1, min(i + 6, len(words))):
+            wj, pj = words[j]
+            if pj[0] in "xc" or pj in ("uj", "p", "d", "r", "m", "q", "u"):
+                break
+            if len(wj) >= 2:
+                head = wj
+        if head and head != w:
+            pairs.append((w, head))
+    return pairs
+
+
+def unfamiliar_collocations(raw, query, repo_doc="", colloc_path=None):
+    """动宾搭配（动词+宾语中心语）候选 + 维基/项目语料过滤，返回 [(term, ctx), ...] 供 LLM 精判。
+
+    提取动宾结构而非相邻词对；在维基通用语料或 repo 材料/query 里出现过的排除。
     """
     import jieba
     import jieba.posseg as pseg
@@ -320,18 +353,10 @@ def unfamiliar_collocations(raw, query, repo_doc="", colloc_path=None):
     colloc = load_wiki_collocations(colloc_path)
     words = [(w, p) for w, p in pseg.cut(raw)]
     cands = []
-    for i in range(len(words) - 1):
-        w1, p1 = words[i]
-        w2, p2 = words[i + 1]
-        if not (len(w1) >= 2 and len(w2) >= 2):
+    for w, h in extract_vobj(words):
+        if colloc.get(f"{w} {h}", 0) >= 1:
             continue
-        if p1[0] not in "nva" or p2[0] not in "nva":
-            continue
-        if w1 in COLLOC_STOP or w2 in COLLOC_STOP:
-            continue
-        if colloc.get(f"{w1} {w2}", 0) >= 1:
-            continue
-        cands.append(f"{w1} {w2}")
+        cands.append(f"{w} {h}")
     corpus = f"{repo_doc or ''}\n{query or ''}"
     cands = [c for c in cands if c.replace(" ", "") not in corpus]
     cands = sorted(set(cands))
@@ -358,6 +383,7 @@ def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_pa
     for g in rule_gs:
         cand[g] = next(r for r in rows if r["g"] == g)["text"]
     missing_head = {}
+    abbrev = {}
     for row in rows:
         if row.get("kind") != "prose" or row["g"] in covered:
             continue
@@ -366,6 +392,8 @@ def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_pa
             continue
         if MISSING_HEAD.search(text):
             missing_head[row["g"]] = text
+        elif ABBREV_EXPAND.search(text):
+            abbrev[row["g"]] = text
         elif SUBJ_GAP.search(text) or NEG.search(text) or SIGNALS.search(text):
             cand[row["g"]] = text
     items = [(t, query) for t in cand.values()]
@@ -391,6 +419,10 @@ def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_pa
     for g, text in missing_head.items():
         llm_issues.append({"module": "cohesion", "rule": "missing-head", "g": g,
                            "quote": text, "reason": missing_head_reason(text)})
+    # 缩写未展开：确定性规则直接判 issue
+    for g, text in abbrev.items():
+        llm_issues.append({"module": "cohesion", "rule": "abbrev-expand", "g": g,
+                           "quote": text, "reason": abbrev_reason(text)})
     for g, v in zip(g2text, verdicts):
         if v["verdict"] == "issue":
             mods = [f["module"] for f in det if f.get("g") == g and f["module"] != "familiarity"]

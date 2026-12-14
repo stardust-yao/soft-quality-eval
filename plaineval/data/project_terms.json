@@ -340,6 +340,26 @@
       "explanation_quote": null,
       "project": "PMO Agent",
       "note": ""
+    },
+    "演示候选": {
+      "term": "演示候选",
+      "familiarity": "未确认",
+      "basis": "用户确认生僻组合，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-14 用户判定：不懂",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
+    },
+    "锁定阈值": {
+      "term": "锁定阈值",
+      "familiarity": "未确认",
+      "basis": "用户确认生僻组合，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-14 用户判定：不懂",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
     }
   }
 }
