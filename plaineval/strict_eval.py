@@ -391,11 +391,14 @@ def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_pa
         text = row["text"].strip()
         if len(text) < 14:
             continue
+        hit_det = False
         if MISSING_HEAD.search(text):
             missing_head[row["g"]] = text
+            hit_det = True
         elif ABBREV_EXPAND.search(text):
             abbrev[row["g"]] = text
-        elif SUBJ_GAP.search(text) or NEG.search(text) or SIGNALS.search(text):
+            hit_det = True
+        if hit_det or SUBJ_GAP.search(text) or NEG.search(text) or SIGNALS.search(text):
             cand[row["g"]] = text
     items = [(t, query) for t in cand.values()]
     verdicts = judge.batch(items) if items else []
