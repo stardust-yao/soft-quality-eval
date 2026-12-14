@@ -320,6 +320,16 @@
       "explanation_quote": null,
       "project": "PMO Agent",
       "note": ""
+    },
+    "建单": {
+      "term": "建单",
+      "familiarity": "未确认",
+      "basis": "用户确认陌生词，读者不熟悉",
+      "evidence": "人工确认",
+      "evidence_quote": "2026-12-14 用户确认：「建单」这个用法不理解（建单推进）",
+      "explanation_quote": null,
+      "project": "PMO Agent",
+      "note": ""
     }
   }
 }
