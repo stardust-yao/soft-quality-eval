@@ -11,6 +11,15 @@
 打分：总分 = 100 × (1 − 受影响字数 / 回答总字数)，重叠区间只计一次。
 （这是线上报告 v16 的实际公式；README 里「100 − 问题数」是更早的协议，二者不同。）
 
+跨模型稳健性（换 judge 模型尽量不产生大差距）：
+- 解析失败不静默当 clear：自动「修复重问」一次，仍失败抛错（fail loud）；
+- verdict 归一化：issue / Issue / 问题 / 有问题 都认；数组长度不足或元素非法 → 重问；
+- DeepSeek 端点显式关思考模式（thinking=disabled）：思考模式忽略 temperature，
+  且长 prompt 下可能把 max_tokens 全花在 reasoning 上、content 返回空；
+- 可选多数投票：PLEVAL_JUDGE_VOTES=N（默认 1）同一 chunk 采 N 次取多数；
+- evaluate() 返回带 judge_model（追溯每份分数用的哪个判官模型）；
+- 确定性规则（缺中心语 / 回归缩写 / 术语库）不经过 LLM，跨模型一致。
+
 Provider 无关，配置优先级同 llm_judge.py：
   PLEVAL_LLM_BASE_URL / PLEVAL_LLM_MODEL / PLEVAL_LLM_API_KEY 环境变量，或构造参数。
 默认 base_url=https://api.deepseek.com, model=deepseek-chat。
@@ -66,6 +75,38 @@ MISSING_HEAD = re.compile(
 # 项目缩写未展开：「回归」=「回归测试」，单独跟名词（可信度/试跑/口径）时缺「测试」展开。
 ABBREV_EXPAND = re.compile(r"回归(?!测试)[\u4e00-\u9fff]")
 
+_FENCE = re.compile(r"```(?:json)?", re.I)
+
+
+def _extract_json_array(raw):
+    """从判官回复中提取 JSON 数组（兼容 ```json 围栏、前后多余说明文字）。"""
+    if not raw:
+        return []
+    text = _FENCE.sub("", str(raw)).strip()
+    start = text.find("[")
+    if start < 0:
+        return []
+    try:
+        arr, _ = json.JSONDecoder().raw_decode(text[start:])
+        return arr if isinstance(arr, list) else []
+    except json.JSONDecodeError:
+        end = text.rfind("]")
+        if end > start:
+            try:
+                arr = json.loads(text[start:end + 1])
+                return arr if isinstance(arr, list) else []
+            except json.JSONDecodeError:
+                return []
+    return []
+
+
+def _norm_verdict(v):
+    """归一化 verdict：不同模型可能输出 issue/Issue/问题/有问题/是。"""
+    s = str(v or "").strip().lower()
+    if not s:
+        return "clear"
+    return "issue" if ("issue" in s or s in ("问题", "有问题", "是", "yes", "true")) else "clear"
+
 
 class StrictJudge:
     """从严判据：稍有影响理解就判 issue，但遵守两条豁免，reason 具体到词/短语。"""
@@ -79,6 +120,8 @@ class StrictJudge:
                         or os.environ.get("OPENAI_API_KEY") or "")
         self.temperature = temperature
         self.timeout = timeout
+        # 可选多数投票：PLEVAL_JUDGE_VOTES=N（默认 1）同一 chunk 采 N 次取多数，降低模型随机性
+        self.votes = max(1, int(os.environ.get("PLEVAL_JUDGE_VOTES") or 1))
         self.criteria = "\n".join(LEVEL_CRITERIA.values())
 
     def batch(self, items, batch_size=8):
@@ -117,32 +160,65 @@ class StrictJudge:
                 '"reason": "针对该片段具体说明：哪个词没解释／哪个指代不明／哪句只否定没给正向结论'
                 '／哪个并列或修饰分不清，要具体到词或短语，一句话大白话"}, ...]'
             )
+            runs = [self._judge_chunk(chunk, prompt) for _ in range(self.votes)]
+            results.extend(self._majority(runs))
+        return results
+
+    def _judge_chunk(self, chunk, prompt, attempts=2):
+        """对一个 chunk 调判官并解析；解析不出合法数组时「修复重问」，仍失败则抛错。"""
+        raw = ""
+        max_tokens = 300 * len(chunk)
+        for _ in range(attempts):
             raw = _post(self.base_url, self.api_key, self.model,
                         [{"role": "user", "content": prompt}],
-                        self.temperature, 300 * len(chunk), self.timeout)
-            parsed = self._parse_list(raw)
-            for j in range(len(chunk)):
-                results.append(parsed[j] if j < len(parsed)
-                               else {"verdict": "clear", "level": "", "reason": ""})
-        return results
+                        self.temperature, max_tokens, self.timeout)
+            res = self._normalize_parsed(_extract_json_array(raw), len(chunk))
+            if res is not None:
+                return res
+            prompt = (f"上一次输出不是合法 JSON 数组，或元素个数不等于 {len(chunk)}。"
+                      f"请重新输出：只输出 JSON 数组本身（不要解释、不要代码块标记），"
+                      f"数组长度必须为 {len(chunk)}，顺序与片段编号一致。\n\n" + prompt)
+            max_tokens *= 2
+        raise RuntimeError(
+            f"LLM judge 输出无法解析（model={self.model}, 条数={len(chunk)}）: {raw[:300]!r}")
+
+    @staticmethod
+    def _normalize_parsed(parsed, n):
+        """校验并归一化；长度不足或元素非法 → None（触发重问）。"""
+        if not isinstance(parsed, list) or len(parsed) < n:
+            return None
+        out = []
+        for p in parsed[:n]:
+            if not isinstance(p, dict) or "verdict" not in p:
+                return None
+            out.append({"verdict": _norm_verdict(p.get("verdict")),
+                        "level": str(p.get("level") or ""),
+                        "reason": str(p.get("reason") or "")})
+        return out
+
+    @staticmethod
+    def _majority(runs):
+        """多次采样多数票；单次直接返回。"""
+        if len(runs) == 1:
+            return runs[0]
+        from collections import Counter
+        out = []
+        for j in range(len(runs[0])):
+            votes = Counter(r[j]["verdict"] for r in runs)
+            verdict = votes.most_common(1)[0][0]
+            pick = next(r[j] for r in runs if r[j]["verdict"] == verdict)
+            out.append({"verdict": verdict, "level": pick["level"], "reason": pick["reason"]})
+        return out
 
     @staticmethod
     def _parse_list(raw):
-        m = re.search(r"\[.*\]", raw.strip(), flags=re.S)
-        if not m:
-            return []
-        try:
-            parsed = json.loads(m.group())
-        except json.JSONDecodeError:
-            return []
+        """（兼容旧接口）解析回复为 [{verdict, level, reason}]；失败返回 []。"""
         out = []
-        for p in parsed:
+        for p in _extract_json_array(raw):
             if isinstance(p, dict):
-                out.append({"verdict": p.get("verdict", "clear"),
-                            "level": p.get("level", "") or "",
-                            "reason": p.get("reason", "") or ""})
-            else:
-                out.append({"verdict": "clear", "level": "", "reason": ""})
+                out.append({"verdict": _norm_verdict(p.get("verdict")),
+                            "level": str(p.get("level") or ""),
+                            "reason": str(p.get("reason") or "")})
         return out
 
     def judge_collocations(self, items, batch_size=24):
@@ -171,11 +247,7 @@ class StrictJudge:
             raw = _post(self.base_url, self.api_key, self.model,
                         [{"role": "user", "content": prompt}],
                         self.temperature, 300 * len(chunk), self.timeout)
-            m = re.search(r"\[.*\]", raw.strip(), flags=re.S)
-            try:
-                parsed = json.loads(m.group()) if m else []
-            except json.JSONDecodeError:
-                parsed = []
+            parsed = _extract_json_array(raw)
             for j in range(len(chunk)):
                 term = chunk[j][0]
                 if j < len(parsed) and isinstance(parsed[j], dict):
@@ -468,4 +540,5 @@ def evaluate(raw, query, judge, term_inventory_path=None, repo_doc="", colloc_pa
     total = total_chars(raw)
     score = round(100 * (1 - aff / total), 2) if total else 0
     return {"score": score, "affected": aff, "total": total,
-            "problems": len(issues), "findings": issues}
+            "problems": len(issues), "findings": issues,
+            "judge_model": getattr(judge, "model", "")}

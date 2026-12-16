@@ -34,15 +34,21 @@ LEVEL_CRITERIA = {
 
 def _post(base_url, api_key, model, messages, temperature, max_tokens, timeout):
     endpoint = base_url.rstrip("/") + "/chat/completions"
+    body = {"model": model, "temperature": temperature,
+            "messages": messages, "max_tokens": max_tokens}
+    # DeepSeek 思考模式默认开启：先花 reasoning_tokens 再给 content（判官 prompt 较长时可能
+    # 把 max_tokens 全耗在 reasoning 上、content 返回空），且思考模式忽略 temperature。
+    # 判官要的是可复现的标签判断 → DeepSeek 端点显式关掉思考模式；其他 provider 不发此字段。
+    if "deepseek" in (base_url or "").lower():
+        body["thinking"] = {"type": "disabled"}
     resp = requests.post(
         endpoint,
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        json={"model": model, "temperature": temperature,
-              "messages": messages, "max_tokens": max_tokens},
+        json=body,
         timeout=timeout,
     )
     resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+    return resp.json()["choices"][0]["message"].get("content") or ""
 
 
 class LLMJudge:
